@@ -98,6 +98,17 @@ describe("POST /api/redeem", () => {
     expect(res3.status).toBe(410);
   });
 
+  it("klaim paralel dari satu IP hanya satu yang lolos (cooldown atomik)", async () => {
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        POST(makeRedeemRequest({ promoCode: "LAUNCH27" }, "198.51.100.9"))
+      )
+    );
+    const statuses = results.map((r) => r.status).sort();
+    expect(statuses.filter((s) => s === 200)).toHaveLength(1);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(7);
+  });
+
   it("mengembalikan metadata partner_discount untuk kode diskon mitra", async () => {
     const res = await POST(makeRedeemRequest({ promoCode: "bimbelx" }));
     expect(res.status).toBe(200);

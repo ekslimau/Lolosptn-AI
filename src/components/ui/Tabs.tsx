@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, type KeyboardEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { cn, focusRing } from "./cn";
 
 export interface TabOption<T extends string = string> {
@@ -29,7 +30,7 @@ export function Tabs<T extends string = string>({
 }: TabsProps<T>) {
   const baseId = useId();
   const indicatorLayoutId = `${baseId}-active-pill`;
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useReducedMotionSafe();
 
   const hasSelectedEnabled = options.some(
     (opt) => opt.value === value && !opt.disabled

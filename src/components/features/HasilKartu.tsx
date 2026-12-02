@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { animate, motion, useReducedMotion } from "framer-motion";
+import { animate, motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { APP_CONFIG, type Jalur, type StatusKategori } from "@/config/app.config";
 import { copy } from "@/config/copy";
 import type { ProdiDetail, ProdiIndexItem } from "@/lib/dataset";
@@ -64,7 +65,7 @@ function AnimatedPercent({
   value: number;
   animationKey: number;
 }) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useReducedMotionSafe();
   const [displayValue, setDisplayValue] = useState<number>(
     prefersReduced ? value : 0
   );
@@ -97,7 +98,7 @@ export function HasilKartu({
   items,
   animationKey = 0,
 }: HasilKartuProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useReducedMotionSafe();
   const userScoreLabel =
     jalur === "snbt" ? copy.hasil.skorKamu : copy.hasil.raporKamu;
   const refScoreLabel =

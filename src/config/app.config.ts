@@ -82,6 +82,7 @@ export const APP_CONFIG = {
     maxRequests: 5,
     windowSeconds: 600,
     recommendMaxRequests: 20,
+    simulateMaxRequests: 30,
     codeFailIpMax: 5,
     codeFailIpWindowSeconds: 900,
     codeFailGlobalMax: 100,
@@ -128,13 +129,6 @@ export const APP_CONFIG = {
       lockArrangement: false,
       codesCount: 1,
     },
-  },
-
-  /** Pengaturan model Gemini & pengaman kuota harian free tier */
-  gemini: {
-    defaultModel: "gemini-3.5-flash-lite",
-    defaultFallbackModel: "gemini-2.5-flash-lite",
-    defaultDailyLimit: 1000,
   },
 
   /** Batas clamp skor/rapor acuan dari pipeline sync_snpmb.py */

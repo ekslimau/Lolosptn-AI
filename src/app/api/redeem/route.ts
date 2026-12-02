@@ -18,11 +18,10 @@ import {
   checkRateLimit,
   evalAtomicQuotaReserve,
   extractClientIp,
-  getString,
   hashIp,
   incrCounter,
   MAX_RATE_LIMIT_TTL_SECONDS,
-  setString,
+  setStringNx,
 } from "@/lib/redis";
 
 export type PromoType = "free_promo" | "partner_discount";
@@ -198,9 +197,10 @@ export async function POST(request: Request) {
   }
 
   // free_promo: pengaman lunak per IP-hash + pengaman keras kuota total atomik
+  // Klaim cooldown IP secara atomik (SET NX) agar klaim paralel dari satu IP tidak lolos bersamaan.
   const ipCooldownKey = `lolosptn:promo_ip:${normalizedPromoCode}:${ipHash}`;
-  const alreadyClaimedByIp = await getString(ipCooldownKey);
-  if (alreadyClaimedByIp) {
+  const claimedByIp = await setStringNx(ipCooldownKey, "1", MAX_RATE_LIMIT_TTL_SECONDS);
+  if (!claimedByIp) {
     return NextResponse.json(
       { error: "Promo ini baru saja diklaim dari jaringanmu. Coba lagi nanti." },
       { status: 429 }
@@ -243,7 +243,6 @@ export async function POST(request: Request) {
       sumber: `promo:${normalizedPromoCode}`,
       partnerLabel: promo.partnerLabel ?? null,
     }),
-    setString(ipCooldownKey, "1", MAX_RATE_LIMIT_TTL_SECONDS),
   ]);
 
   const body: RedeemResponseBody = {

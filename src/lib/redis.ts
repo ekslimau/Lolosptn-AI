@@ -10,7 +10,6 @@
 import { createHash } from "node:crypto";
 import { APP_CONFIG, type MetricEvent } from "@/config/app.config";
 
-export const CACHE_TTL_SECONDS = 24 * 60 * 60; // 24 jam
 export const MAX_RATE_LIMIT_TTL_SECONDS = 60 * 60; // <= 1 jam (aturan privasi PRD)
 
 export const ALLOWED_METRIC_EVENTS: readonly MetricEvent[] = [
@@ -85,15 +84,28 @@ interface UpstashConfig {
   token: string;
 }
 
-function getUpstashConfig(): UpstashConfig | null {
+function readUpstashEnv(): UpstashConfig | null {
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (!url || !token) return null;
   return { url: url.replace(/\/+$/, ""), token };
 }
 
+// Produksi tidak boleh diam-diam memakai memori: kode dan kuota tidak akan sama antar instance.
+function getUpstashConfig(): UpstashConfig | null {
+  const config = readUpstashEnv();
+  const isProduction =
+    process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+  if (!config && isProduction) {
+    throw new Error(
+      "UPSTASH_REDIS_REST_URL dan UPSTASH_REDIS_REST_TOKEN wajib diisi di produksi."
+    );
+  }
+  return config;
+}
+
 export function isUpstashConfigured(): boolean {
-  return getUpstashConfig() !== null;
+  return readUpstashEnv() !== null;
 }
 
 type RedisCommandArg = string | number;
@@ -420,31 +432,6 @@ export async function evalAtomicQuotaReserve(
   store.set(key, { value: String(nextVal), expiresAt });
 
   return { allowed: true, count: nextVal };
-}
-
-// ---------------------------------------------------------------------------
-// Helper Cache (TTL default 24 jam)
-// ---------------------------------------------------------------------------
-
-export async function getCache<T>(key: string): Promise<T | null> {
-  const raw = await getString(key);
-  if (!raw) return null;
-
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
-  }
-}
-
-export async function setCache<T>(
-  key: string,
-  value: T,
-  ttlSeconds: number = CACHE_TTL_SECONDS
-): Promise<void> {
-  const serialized = JSON.stringify(value);
-  const safeTtl = Math.max(1, Math.floor(ttlSeconds));
-  await setString(key, serialized, safeTtl);
 }
 
 // ---------------------------------------------------------------------------

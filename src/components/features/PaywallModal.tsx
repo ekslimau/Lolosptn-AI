@@ -37,7 +37,7 @@ export interface PaywallModalProps {
 
 type SelectedPackageKey = "sekali_cek" | "strategi" | "barengan";
 
-function QrisPlaceholder() {
+export function QrisPlaceholder() {
   return (
     <div
       role="img"

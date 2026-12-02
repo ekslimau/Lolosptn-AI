@@ -71,6 +71,15 @@ export function Navbar({ activeRoute = "home" }: NavbarProps) {
             {copy.nav.links.kalkulator}
           </Link>
           <Link
+            href="/paket"
+            className={cn(
+              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-xs font-semibold text-fg transition-colors hover:text-brand sm:px-3 sm:text-sm md:inline-flex",
+              focusRing
+            )}
+          >
+            {copy.nav.links.paket}
+          </Link>
+          <Link
             href="/#faq"
             className={cn(
               "hidden min-h-11 min-w-11 items-center justify-center rounded-lg px-3 text-sm font-semibold text-fg transition-colors hover:text-brand md:inline-flex",

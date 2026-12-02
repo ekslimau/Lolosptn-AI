@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { copy } from "@/config/copy";
 import { cn } from "@/components/ui";
 
@@ -61,7 +62,7 @@ function BentoIcon({ id }: { id: string }) {
 }
 
 export function BentoBenefits() {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useReducedMotionSafe();
 
   return (
     <section

@@ -148,12 +148,6 @@ export function UnlockedAnalysis({
             </Callout>
           )}
 
-          {data.cached && !data.isFallback && (
-            <p className="inline-flex items-center rounded-md border border-line-soft bg-surface-muted px-2.5 py-1 text-xs font-semibold text-fg-muted">
-              {copy.paywall.cachedBadge}
-            </p>
-          )}
-
           {/* Narasi AI atau tombol On-Demand "Minta Saran AI" */}
           {hasAiText ? (
             <div className="space-y-3 text-sm leading-relaxed text-fg sm:text-[15px]">

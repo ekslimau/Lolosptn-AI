@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { copy } from "@/config/copy";
 import { Badge, Card, cn, focusRing, tactileCardButton } from "@/components/ui";
 
@@ -9,7 +10,7 @@ const EASE_SNAPPY = [0.22, 1, 0.36, 1] as const;
 
 export function HeroSection() {
   const { preview } = copy.hero;
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useReducedMotionSafe();
 
   return (
     <section

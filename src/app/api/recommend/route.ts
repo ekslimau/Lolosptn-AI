@@ -1,7 +1,7 @@
 /**
  * POST /api/recommend — Rekomendasi 3 Alternatif Gratis & Ringkasan Otomatis.
  *
- * Tanpa kode akses dan TANPA panggilan Gemini (biaya operasional Rp0).
+ * Tanpa kode akses dan TANPA panggilan AI eksternal (biaya operasional Rp0).
  * Tetap dihitung di server dan dibatasi maksimal `APP_CONFIG.recommender.maxAlternatives` (3)
  * agar data alternatif premium tidak pernah dikirim ke klien.
  * Dilindungi rate limit per IP-hash (TTL <= 1 jam).

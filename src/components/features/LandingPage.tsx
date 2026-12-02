@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { copy } from "@/config/copy";
 import { cn, focusRing, tactileCardButton } from "@/components/ui";
 import { BentoBenefits } from "./BentoBenefits";
@@ -14,7 +15,7 @@ import { Navbar } from "./Navbar";
 
 export function LandingPage() {
   const [metodologiOpen, setMetodologiOpen] = useState(false);
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useReducedMotionSafe();
 
   return (
     <div className="flex min-h-screen flex-col">

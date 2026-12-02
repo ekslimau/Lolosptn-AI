@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { cn, focusRing } from "./cn";
 
 export interface AccordionItem {
@@ -24,7 +25,7 @@ export function Accordion({
   className,
 }: AccordionProps) {
   const baseId = useId();
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useReducedMotionSafe();
   const [openIds, setOpenIds] = useState<Set<string>>(
     () => new Set(defaultOpenIds)
   );

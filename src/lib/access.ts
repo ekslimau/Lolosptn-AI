@@ -7,7 +7,7 @@
  * - Aktivasi pertama dan penguncian susunan (`sekali_cek`) bersifat atomik via `SET ... NX`
  *   tanpa TTL pada timestamp aktivasi agar kode kedaluwarsa TIDAK bisa diaktifkan ulang.
  * - Kunci susunan invarian terhadap urutan Pilihan 1 <-> Pilihan 2 dan tidak dipengaruhi perubahan skor.
- * - Pemesanan kuota AI memakai skrip Lua atomik cek-lalu-tambah + refund jika Gemini gagal.
+ * - Pemesanan kuota AI memakai skrip Lua atomik cek-lalu-tambah + refund bila gagal.
  * - Rate limit percobaan kode gagal per IP-hash dan global untuk mencegah brute-force.
  */
 

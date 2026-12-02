@@ -1,6 +1,6 @@
 /**
  * Ringkasan otomatis deterministik berbasis template (Gratis & F6 Fallback).
- * Dipakai untuk Ringkasan Otomatis di hasil gratis dan saat Gemini gagal/timeout.
+ * Dipakai untuk Ringkasan Otomatis di hasil gratis dan sebagai narasi mode AI.
  * Menghasilkan maksimal 3 paragraf Bahasa Indonesia berbasis angka F2 & F5
  * tanpa mengarang angka baru, tanpa menyarankan tukar urutan untuk menaikkan
  * peluang total, dan tanpa menyarankan menaikkan rapor pada jalur SNBP.

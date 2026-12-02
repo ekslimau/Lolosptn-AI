@@ -38,6 +38,7 @@ export const copy = {
       kalkulator: "Kalkulator",
       faq: "FAQ",
       syarat: "Syarat Pembelian",
+      paket: "Beli Paket",
     },
     cta: "Cek Peluang",
   },
@@ -402,7 +403,6 @@ export const copy = {
     screenshotReminder:
       "Simpan atau screenshot hasil strategi AI ini sebelum menutup halaman.",
     unlockedTitle: "Strategi Pilihan AI",
-    cachedBadge: "Dimuat dari cache (kuota AI kode tidak berkurang)",
     alternativesTitle: "Rekomendasi Prodi Alternatif Serumpun",
     alternativesSubtitle:
       "Pilihan prodi di rumpun yang sama dengan Pilihan 1 yang paling realistis untuk posisimu.",
