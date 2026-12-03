@@ -140,7 +140,7 @@ export function ChoiceSimulator({
               )}
             </div>
 
-            <div className="rounded-control border-2 border-line bg-ai-header/40 p-3.5">
+            <div className="rounded-control border-2 border-line bg-accent-soft/40 p-3.5">
               <p className="text-xs font-bold tracking-wide text-fg-muted uppercase">
                 {copy.premium.simulator.afterLabel}
               </p>

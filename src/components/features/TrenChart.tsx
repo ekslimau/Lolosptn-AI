@@ -224,7 +224,7 @@ function BarChartSvg({
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="inline-block size-3.5 rounded-xs border-2 border-line bg-brand"
+            className="inline-block size-3.5 rounded-xs border-2 border-line bg-fg"
           />
           {copy.tren.peminat}
         </span>
@@ -382,7 +382,7 @@ function SingleProdiTren({ jalur, item, embedded }: SingleTrenProps) {
           <span className="inline-block rounded-md border-2 border-line bg-surface px-2 py-0.5 font-display text-[11px] font-bold tracking-wider text-fg-muted">
             {copy.hasil.pilihanBadge(item.slot)}
           </span>
-          <h3 className="break-words font-display text-base leading-snug font-bold tracking-tight text-fg">
+          <h3 className="break-words font-display text-base leading-snug font-bold text-fg">
             {prodiTitle}
           </h3>
           <p className="break-words text-xs font-medium text-fg-muted">

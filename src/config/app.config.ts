@@ -21,7 +21,6 @@ export type MetricEvent =
   | "klik_fd_tabel"
   | "klik_fd_simulator"
   | "klik_fd_ai"
-  | "klik_promo_redeem"
   | "klik_syarat";
 
 export const APP_CONFIG = {
@@ -77,7 +76,7 @@ export const APP_CONFIG = {
     targetProbabilities: [60, 75, 90] as const,
   },
 
-  /** Konfigurasi rate limit server (F4, /api/recommend, /api/redeem, & brute-force kode) */
+  /** Konfigurasi rate limit server (F4, /api/recommend, & brute-force kode) */
   rateLimit: {
     maxRequests: 5,
     windowSeconds: 600,
@@ -85,10 +84,8 @@ export const APP_CONFIG = {
     simulateMaxRequests: 30,
     codeFailIpMax: 5,
     codeFailIpWindowSeconds: 900,
-    codeFailGlobalMax: 100,
+    codeFailGlobalMax: 1000,
     codeFailGlobalWindowSeconds: 3600,
-    redeemMaxRequests: 10,
-    redeemWindowSeconds: 900,
   },
 
   /** Paket & batas akses (Tahap 5–6; harga adalah harga uji dari rencana v4) */

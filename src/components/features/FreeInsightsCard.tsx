@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import type { RecommendResponseBody } from "@/app/api/recommend/route";
 import type { Jalur } from "@/config/app.config";
 import { copy } from "@/config/copy";
@@ -179,7 +179,7 @@ export function FreeInsightsCard({
     >
       <Card as="article" noPadding className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-line bg-surface-muted px-4 py-3.5 sm:px-5">
-          <h2 className="font-display text-base font-bold tracking-tight text-fg sm:text-lg">
+          <h2 className="font-display text-base font-bold text-fg sm:text-lg">
             {copy.freeInsights.title}
           </h2>
           <span className="rounded-full border-2 border-line bg-status-safe-soft px-3 py-0.5 text-xs font-bold text-status-safe-fg">

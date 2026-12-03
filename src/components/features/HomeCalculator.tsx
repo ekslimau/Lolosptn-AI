@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "motion/react";
 import type { AnalyzeResponseBody } from "@/app/api/analyze/route";
 import type { RecommendResponseBody } from "@/app/api/recommend/route";
 import { APP_CONFIG, type Jalur } from "@/config/app.config";
@@ -20,8 +20,7 @@ import {
   type PredictionResult,
 } from "@/lib/prediction";
 import {
-  submitAccessOrPromoCode,
-  type PromoRedeemedInfo,
+  submitAccessCode,
 } from "@/lib/unlockClient";
 import {
   Button,
@@ -64,7 +63,7 @@ interface CalculationState {
 
 type DetailTabKey = "premiumTable" | "simulator" | "insights" | "tren";
 
-export function HomeCalculator() {
+export function HomeCalculator({ initialScore }: { initialScore?: string }) {
   const [result, setResult] = useState<CalculationState | null>(null);
   const [detailsByKode, setDetailsByKode] = useState<
     Record<string, ProdiDetail | null>
@@ -84,9 +83,6 @@ export function HomeCalculator() {
   // State paywall, kode akses aktif, & hasil premium HANYA hidup di memori halaman (React state)
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [activeAccessCode, setActiveAccessCode] = useState<string | null>(null);
-  const [promoBanner, setPromoBanner] = useState<PromoRedeemedInfo | null>(
-    null
-  );
   const [unlockedData, setUnlockedData] = useState<AnalyzeResponseBody | null>(
     null
   );
@@ -97,6 +93,8 @@ export function HomeCalculator() {
   const [aiError, setAiError] = useState<string | undefined>(undefined);
 
   const resultSectionRef = useRef<HTMLDivElement>(null);
+  // Naik setiap hitung ulang/reset; jawaban server dengan nomor lama diabaikan.
+  const calcSeqRef = useRef(0);
 
   useEffect(() => {
     if (!result) return;
@@ -179,12 +177,13 @@ export function HomeCalculator() {
     payload: PredictionFormPayload,
     code: string
   ) {
-    const outcome = await submitAccessOrPromoCode({
+    const seq = calcSeqRef.current;
+    const outcome = await submitAccessCode({
       payload,
       rawCode: code,
       mode: "simulate",
-      tryRedeemFirst: false,
     });
+    if (seq !== calcSeqRef.current) return;
 
     if (outcome.kind === "unlocked") {
       setUnlockedData(outcome.result);
@@ -194,14 +193,9 @@ export function HomeCalculator() {
 
     if (outcome.kind === "error") {
       setUnlockedData(null);
-      if (
-        outcome.errorCode === "arrangement_locked" ||
-        outcome.errorCode === "expired"
-      ) {
-        setArrangementNotice(outcome.message);
-        if (outcome.errorCode === "expired") {
-          setActiveAccessCode(null);
-        }
+      setArrangementNotice(outcome.message);
+      if (outcome.errorCode === "expired") {
+        setActiveAccessCode(null);
       }
       setActiveDetailTab("insights");
     }
@@ -258,6 +252,8 @@ export function HomeCalculator() {
 
     if (entries.length === 0) return;
 
+    calcSeqRef.current += 1;
+    setAiLoading(false);
     setUnlockedData(null);
     setPaywallOpen(false);
     setArrangementNotice(undefined);
@@ -293,6 +289,8 @@ export function HomeCalculator() {
   }
 
   function handleReset() {
+    calcSeqRef.current += 1;
+    setAiLoading(false);
     setResult(null);
     setDetailsByKode({});
     setDetailsLoading(false);
@@ -318,12 +316,10 @@ export function HomeCalculator() {
 
   function handleUnlockSuccess(
     data: AnalyzeResponseBody,
-    code: string,
-    redeemed?: PromoRedeemedInfo
+    code: string
   ) {
     setPaywallOpen(false);
     setActiveAccessCode(code);
-    setPromoBanner(redeemed ?? null);
     setArrangementNotice(undefined);
     setAiError(undefined);
     setUnlockedData(data);
@@ -334,14 +330,15 @@ export function HomeCalculator() {
     if (!result || !activeAccessCode) return;
     setAiLoading(true);
     setAiError(undefined);
+    const seq = calcSeqRef.current;
 
-    const outcome = await submitAccessOrPromoCode({
+    const outcome = await submitAccessCode({
       payload: result.payload,
       rawCode: activeAccessCode,
       mode: "ai",
-      tryRedeemFirst: false,
     });
 
+    if (seq !== calcSeqRef.current) return;
     setAiLoading(false);
 
     if (outcome.kind === "unlocked") {
@@ -403,10 +400,7 @@ export function HomeCalculator() {
         className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none sm:px-6 sm:py-10 lg:px-8"
       >
         <div className="mb-6 space-y-2 sm:mb-8">
-          <span className="inline-block rounded-lg border-2 border-line bg-accent-yellow px-3 py-1 font-display text-xs font-bold tracking-wider text-accent-yellow-fg shadow-pill">
-            {copy.calcSection.eyebrow}
-          </span>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-4xl">
+          <h1 className="text-4xl text-fg sm:text-5xl">
             {copy.calcSection.title}
           </h1>
           <p className="max-w-2xl text-sm font-medium text-fg-muted sm:text-base">
@@ -417,7 +411,11 @@ export function HomeCalculator() {
         {/* Baris 1 (Seimbang 2 Kolom): Form di Kiri | Hasil Peluang + Strategi AI di Kanan */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="min-w-0 lg:col-span-5">
-            <PredictionForm onSubmit={handleSubmit} onReset={handleReset} />
+            <PredictionForm
+              onSubmit={handleSubmit}
+              onReset={handleReset}
+              initialAverage={initialScore}
+            />
           </div>
 
           <div
@@ -439,7 +437,6 @@ export function HomeCalculator() {
                       key={`unlocked-${result.calcSeq}`}
                       jalur={result.jalur}
                       data={unlockedData}
-                      promoBanner={promoBanner}
                       aiLoading={aiLoading}
                       aiError={aiError}
                       onRequestAi={handleRequestAi}

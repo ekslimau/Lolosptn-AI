@@ -51,6 +51,8 @@ export type PredictionFormPayload =
 export interface PredictionFormProps {
   onSubmit: (payload: PredictionFormPayload) => void;
   onReset?: () => void;
+  /** Rata-rata UTBK awal (dari lembar skor di beranda). */
+  initialAverage?: string;
 }
 
 type SnbtInputMode = "subtests" | "average";
@@ -119,7 +121,11 @@ function parseNumberInRange(
   return { value: parsed };
 }
 
-export function PredictionForm({ onSubmit, onReset }: PredictionFormProps) {
+export function PredictionForm({
+  onSubmit,
+  onReset,
+  initialAverage = "",
+}: PredictionFormProps) {
   const [jalur, setJalur] = useState<Jalur>("snbt");
 
   // Pilihan 1 & 2
@@ -130,7 +136,7 @@ export function PredictionForm({ onSubmit, onReset }: PredictionFormProps) {
 
   // SNBT state
   const [snbtMode, setSnbtMode] = useState<SnbtInputMode>("average");
-  const [snbtAverage, setSnbtAverage] = useState<string>("");
+  const [snbtAverage, setSnbtAverage] = useState<string>(initialAverage);
   const [snbtSubtests, setSnbtSubtests] = useState<string[]>(INITIAL_SUBTESTS);
 
   // SNBP state
@@ -427,7 +433,7 @@ export function PredictionForm({ onSubmit, onReset }: PredictionFormProps) {
                   "min-h-11 rounded-control border-2 border-line px-3 py-2 text-sm leading-snug font-bold transition-all motion-reduce:transition-none",
                   focusRing,
                   eligibility === "yes"
-                    ? "bg-brand text-brand-fg shadow-pill"
+                    ? "bg-fg text-brand-fg shadow-pill"
                     : "bg-surface text-fg hover:bg-surface-muted"
                 )}
               >
@@ -444,7 +450,7 @@ export function PredictionForm({ onSubmit, onReset }: PredictionFormProps) {
                   "min-h-11 rounded-control border-2 border-line px-3 py-2 text-sm leading-snug font-bold transition-all motion-reduce:transition-none",
                   focusRing,
                   eligibility === "no"
-                    ? "bg-brand text-brand-fg shadow-pill"
+                    ? "bg-fg text-brand-fg shadow-pill"
                     : "bg-surface text-fg hover:bg-surface-muted"
                 )}
               >
@@ -505,7 +511,7 @@ export function PredictionForm({ onSubmit, onReset }: PredictionFormProps) {
 
         {/* Pilihan 1 (wajib) */}
         <fieldset className="min-w-0 space-y-3 rounded-control border-2 border-line bg-surface-warm p-3.5">
-          <legend className="rounded-md border-2 border-line bg-surface px-2 py-0.5 font-display text-xs font-bold tracking-wide text-brand uppercase">
+          <legend className="bg-brand px-2 py-0.5 text-sm font-bold text-brand-fg">
             {copy.form.pilihan1} ({copy.common.required})
           </legend>
           <div data-invalid={errors.ptn1 ? "true" : undefined}>
@@ -566,7 +572,7 @@ export function PredictionForm({ onSubmit, onReset }: PredictionFormProps) {
 
         {/* Pilihan 2 (opsional) */}
         <fieldset className="min-w-0 space-y-3 rounded-control border-2 border-line bg-surface-warm p-3.5">
-          <legend className="rounded-md border-2 border-line bg-surface px-2 py-0.5 font-display text-xs font-bold tracking-wide text-fg-muted uppercase">
+          <legend className="border-2 border-line bg-surface px-2 text-sm font-bold text-fg">
             {copy.form.pilihan2} ({copy.common.optional})
           </legend>
           <p className="text-xs font-medium text-fg-muted">
@@ -702,7 +708,7 @@ export function PredictionForm({ onSubmit, onReset }: PredictionFormProps) {
                   <p
                     role="status"
                     aria-live="polite"
-                    className="rounded-control border-2 border-line bg-ai-header px-3.5 py-2.5 font-display text-sm font-bold text-fg tabular-nums"
+                    className="rounded-control border-2 border-line bg-accent-soft px-3.5 py-2.5 font-display text-sm font-bold text-fg tabular-nums"
                   >
                     {copy.form.snbt.averagePreview(
                       subtestAveragePreview.toLocaleString("id-ID", {

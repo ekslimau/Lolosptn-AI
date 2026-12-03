@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { cn, focusRing } from "./cn";
 
@@ -67,7 +67,7 @@ export function Accordion({
   }
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <div className={cn("min-w-0 border-t-2 border-line", className)}>
       {items.map((item, idx) => {
         const isOpen = openIds.has(item.id);
         const panelId = `${baseId}-panel-${item.id}`;
@@ -76,12 +76,7 @@ export function Accordion({
         return (
           <div
             key={item.id}
-            className={cn(
-              "min-w-0 rounded-card border-2 border-line bg-surface transition-all duration-150 motion-reduce:transform-none motion-reduce:transition-none",
-              isOpen
-                ? "shadow-card"
-                : "shadow-control hover:-translate-x-[1px] hover:-translate-y-[1px]"
-            )}
+            className="min-w-0 border-b-2 border-line"
           >
             <HeadingTag className="m-0">
               <button
@@ -92,7 +87,7 @@ export function Accordion({
                 onClick={() => toggleItem(item.id)}
                 onKeyDown={(e) => handleTriggerKeyDown(e, idx)}
                 className={cn(
-                  "flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-card px-4 py-3.5 text-left font-bold text-fg sm:gap-4 sm:px-5 sm:py-4",
+                  "flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 py-4 text-left font-bold text-fg hover:text-brand sm:gap-4",
                   focusRing
                 )}
               >
@@ -107,12 +102,7 @@ export function Accordion({
                       ? { duration: 0 }
                       : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
                   }
-                  className={cn(
-                    "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border-2 border-line transition-colors duration-150 motion-reduce:transition-none",
-                    isOpen
-                      ? "bg-accent-yellow text-accent-yellow-fg"
-                      : "bg-surface-muted text-fg"
-                  )}
+                  className="inline-flex size-8 shrink-0 items-center justify-center text-brand"
                 >
                   <svg
                     viewBox="0 0 20 20"
@@ -153,7 +143,7 @@ export function Accordion({
                   }
                   className="overflow-hidden"
                 >
-                  <div className="border-t-2 border-line-soft px-4 pt-3.5 pb-4 text-sm leading-relaxed text-fg-muted sm:px-5 sm:pb-5">
+                  <div className="max-w-prose pb-5 text-base leading-relaxed text-fg-muted">
                     {item.answer}
                   </div>
                 </motion.div>

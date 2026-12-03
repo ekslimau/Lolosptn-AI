@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
-import { LoloChatbox } from "@/components/features/LoloChatbox";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/ui";
 import { THEME } from "@/config/theme";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+// Judul: Bricolage Grotesque, dipadatkan lewat sumbu wdth (lihat globals.css)
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  axes: ["opsz", "wdth"],
   display: "swap",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
+// Isi: Plus Jakarta Sans, rancangan Tokotype untuk identitas kota Jakarta
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -37,11 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={THEME.metadata.lang}
       data-theme={THEME.activeTheme}
-      className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-canvas font-sans text-fg">
         <MotionProvider>{children}</MotionProvider>
-        <LoloChatbox />
       </body>
     </html>
   );

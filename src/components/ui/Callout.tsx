@@ -12,7 +12,7 @@ export interface CalloutProps {
 
 const TONE: Record<CalloutTone, string> = {
   warning: "border-callout-border bg-callout-bg text-callout-fg shadow-card",
-  info: "border-line bg-ai-header text-fg shadow-control",
+  info: "border-line bg-accent-soft text-fg",
 };
 
 function CalloutIcon({ tone }: { tone: CalloutTone }) {

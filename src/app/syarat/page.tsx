@@ -29,10 +29,7 @@ export default function SyaratPage() {
         className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-12 lg:px-8"
       >
         <div className="mb-6 space-y-2.5 sm:mb-8">
-          <span className="inline-block rounded-lg border-2 border-line bg-accent-yellow px-3 py-1 font-display text-xs font-bold tracking-wider text-accent-yellow-fg shadow-pill">
-            {copy.syarat.eyebrow}
-          </span>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-4xl">
+          <h1 className="text-4xl text-fg sm:text-5xl">
             {copy.syarat.title}
           </h1>
           <p className="max-w-2xl text-sm font-medium text-fg-muted sm:text-base">
@@ -68,7 +65,7 @@ export default function SyaratPage() {
           <Link
             href="/kalkulator"
             className={cn(
-              "inline-flex min-h-11 items-center justify-center rounded-control border-2 border-line bg-brand px-5 text-sm font-bold text-brand-fg hover:bg-brand-hover",
+              "inline-flex min-h-11 items-center justify-center rounded-control border-2 border-line bg-fg px-5 text-sm font-bold text-brand-fg hover:bg-brand-hover",
               tactileControlButton,
               focusRing
             )}

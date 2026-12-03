@@ -21,11 +21,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: cn(
-    "border-2 border-line bg-brand text-brand-fg hover:bg-brand-hover",
+    "border-2 border-line bg-fg text-brand-fg hover:bg-brand-hover",
     tactileCardButton
   ),
   accent: cn(
-    "border-2 border-line bg-accent-yellow text-accent-yellow-fg hover:bg-accent-yellow-hover",
+    "border-2 border-line bg-accent-soft text-accent-soft-fg hover:bg-accent-soft-hover",
     tactileControlButton
   ),
   secondary: cn(
@@ -64,7 +64,7 @@ export function Button({
       aria-busy={isLoading || undefined}
       className={cn(
         "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control text-center font-bold",
-        "disabled:translate-x-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none",
+        "disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60",
         focusRing,
         VARIANT[variant],
         SIZE[size],

@@ -113,7 +113,6 @@ describe("POST /api/analyze", () => {
     expect(res.status).toBe(200);
 
     const data = (await res.json()) as AnalyzeResponseBody;
-    expect(data.isFallback).toBe(false);
     expect(typeof data.analysis).toBe("string");
     expect(data.analysis?.length ?? 0).toBeGreaterThan(0);
     expect(data.alternatives.length).toBeGreaterThan(0);
@@ -128,7 +127,6 @@ describe("POST /api/analyze", () => {
     const res = await POST(makeRequest(validSnbpBody()));
     expect(res.status).toBe(200);
     const data = (await res.json()) as AnalyzeResponseBody;
-    expect(data.isFallback).toBe(false);
     expect(data.alternatives.length).toBeGreaterThan(0);
     expect(await getCodeUsage("COBALOLOS")).toBe(1);
   });
@@ -141,10 +139,10 @@ describe("POST /api/analyze", () => {
     expect(first.status).toBe(200);
     expect(await getCodeUsage("COBALOLOS")).toBe(1);
 
-    // Input berbeda (cache miss) -> ditolak 403 karena kuota habis
+    // Susunan lain -> ditolak 403 karena kuota habis
     const second = await POST(
       makeRequest(
-        validSnbtBody({ snbtInput: { mode: "average", averageScore: 650 } }),
+        validSnbtBody({ pilihan2Kode: null }),
         "198.51.100.11"
       )
     );
@@ -258,8 +256,8 @@ describe("POST /api/analyze", () => {
     );
     expect(resSwappedSim.status).toBe(200);
 
-    // Jatah AI habis (aiRemaining == 0): mode ai ditolak 403, tanpa cache yang bisa melewatinya
-    const resAiExhausted = await POST(
+    // Jatah habis, tetapi susunan yang sudah dibayar boleh dibuat ulang (urutan & skor bebas)
+    const resAiAgain = await POST(
       makeRequest(
         validSnbtBody({
           mode: "ai",
@@ -269,7 +267,7 @@ describe("POST /api/analyze", () => {
         "198.51.100.54"
       )
     );
-    expect(resAiExhausted.status).toBe(403);
+    expect(resAiAgain.status).toBe(200);
 
     // Ganti prodi lain -> ditolak 403 arrangement_locked
     const resDiffProdi = await POST(

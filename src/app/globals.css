@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 @import "../styles/tokens.css";
 
 /*
@@ -8,9 +9,9 @@
   --color-brand: var(--color-brand);
   --color-brand-hover: var(--color-brand-hover);
   --color-brand-fg: var(--color-brand-fg);
-  --color-accent-yellow: var(--color-accent-yellow);
-  --color-accent-yellow-hover: var(--color-accent-yellow-hover);
-  --color-accent-yellow-fg: var(--color-accent-yellow-fg);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-soft-hover: var(--color-accent-soft-hover);
+  --color-accent-soft-fg: var(--color-accent-soft-fg);
 
   --color-canvas: var(--color-canvas);
   --color-surface: var(--color-surface);
@@ -24,13 +25,6 @@
   --color-line-strong: var(--color-line-strong);
   --color-focus: var(--color-focus);
   --color-overlay: var(--color-overlay);
-
-  --color-bento-blue: var(--color-bento-blue);
-  --color-bento-blue-icon: var(--color-bento-blue-icon);
-  --color-bento-blue-fg: var(--color-bento-blue-fg);
-  --color-bento-yellow: var(--color-bento-yellow);
-  --color-bento-green: var(--color-bento-green);
-  --color-ai-header: var(--color-ai-header);
 
   --color-status-safe: var(--color-status-safe);
   --color-status-target: var(--color-status-target);
@@ -48,6 +42,8 @@
 
   --color-danger: var(--color-danger);
 
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
   --shadow-card: var(--shadow-card);
@@ -67,10 +63,154 @@ html {
   scroll-padding-top: 5.5rem;
 }
 
+/* Lenis menggulir sendiri; smooth bawaan CSS akan bertabrakan */
+html.lenis {
+  scroll-behavior: auto;
+}
+
 body {
+  /* Tanda waktu lembar jawaban di tepi kiri */
+  padding-left: 14px;
   background-color: var(--color-canvas);
-  background-image: radial-gradient(var(--color-dot) 1.25px, transparent 1.25px);
-  background-size: 28px 28px;
+  background-image: linear-gradient(var(--color-fg) 0 8px, transparent 8px), var(--paper-grain);
+  background-size: 14px 22px, 160px 160px;
+  background-repeat: repeat-y, repeat;
   color: var(--color-fg);
   font-family: var(--font-sans);
 }
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* Suara "lembar cetak": Bricolage dipadatkan lewat sumbu wdth */
+  h1,
+  h2,
+  .font-display {
+    font-stretch: 75%;
+  }
+
+  ::selection {
+    background: var(--color-fg);
+    color: var(--color-surface);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-brand);
+    accent-color: var(--color-fg);
+  }
+}
+
+/* "1" tabular Plus Jakarta berkaki dan mirip "L" di ukuran kecil, jadi angka tabular hanya di font judul */
+.tabular-nums:not(.font-display, h1, h2) {
+  font-variant-numeric: normal;
+}
+
+/* Hero hanya punya satu gerak: bulatan skor "dihitamkan" saat halaman dibuka */
+@keyframes pencil-fill {
+  from {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+}
+
+.pencil-fill {
+  animation: pencil-fill 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* ---- Dekorasi lembar jawaban ---- */
+
+/* Kisi bulatan cetak di belakang hero (diganti kanvas three.js bila aktif) */
+.hero-paper {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-paper::before,
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-paper::before {
+  --ring: color-mix(in srgb, var(--color-fg) 5%, transparent);
+  content: "";
+  background: radial-gradient(circle, transparent 6.5px, var(--ring) 7px 9px, transparent 9.5px) 0 0 /
+    28px 28px;
+}
+
+@media (width >= 48rem) {
+  .hero-paper::before {
+    --ring: color-mix(in srgb, var(--color-fg) 7%, transparent);
+  }
+}
+
+.hero-paper[data-live]::before {
+  opacity: 0;
+}
+
+.hero-canvas {
+  width: 100%;
+  height: 100%;
+  animation: fade-in 0.6s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tanda registrasi cetak di keempat sudut kotak */
+.reg-marks {
+  position: relative;
+}
+
+.reg-marks::after {
+  --ink: linear-gradient(var(--color-fg) 0 0);
+  content: "";
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  background:
+    var(--ink) 0 0 / 14px 2px,
+    var(--ink) 0 0 / 2px 14px,
+    var(--ink) 100% 0 / 14px 2px,
+    var(--ink) 100% 0 / 2px 14px,
+    var(--ink) 0 100% / 14px 2px,
+    var(--ink) 0 100% / 2px 14px,
+    var(--ink) 100% 100% / 14px 2px,
+    var(--ink) 100% 100% / 2px 14px;
+  background-repeat: no-repeat;
+}
+
+/* Nomor soal di depan judul seksi (hiasan, teks alternatif kosong) */
+.soal-list {
+  counter-reset: soal;
+}
+
+.soal {
+  counter-increment: soal;
+}
+
+.soal::before {
+  content: counter(soal, decimal-leading-zero);
+  content: counter(soal, decimal-leading-zero) / "";
+  display: table;
+  margin-bottom: 0.5rem;
+  border: 2px solid var(--color-brand);
+  background: var(--color-surface);
+  padding: 0.1rem 0.5rem;
+  color: var(--color-brand);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+

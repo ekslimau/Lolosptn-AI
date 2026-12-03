@@ -19,7 +19,6 @@ export const ALLOWED_METRIC_EVENTS: readonly MetricEvent[] = [
   "klik_fd_tabel",
   "klik_fd_simulator",
   "klik_fd_ai",
-  "klik_promo_redeem",
   "klik_syarat",
 ] as const;
 
@@ -84,9 +83,10 @@ interface UpstashConfig {
   token: string;
 }
 
+// Integrasi Upstash dari Vercel Marketplace memakai nama KV_REST_API_*.
 function readUpstashEnv(): UpstashConfig | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  const url = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL)?.trim();
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)?.trim();
   if (!url || !token) return null;
   return { url: url.replace(/\/+$/, ""), token };
 }
@@ -104,10 +104,6 @@ function getUpstashConfig(): UpstashConfig | null {
   return config;
 }
 
-export function isUpstashConfigured(): boolean {
-  return readUpstashEnv() !== null;
-}
-
 type RedisCommandArg = string | number;
 
 async function upstashCommand(
@@ -121,6 +117,7 @@ async function upstashCommand(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(command),
+    signal: AbortSignal.timeout(3000),
   });
 
   if (!res.ok) {
@@ -145,6 +142,7 @@ async function upstashPipeline(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(commands),
+    signal: AbortSignal.timeout(3000),
   });
 
   if (!res.ok) {
@@ -170,8 +168,9 @@ async function upstashPipeline(
 export function extractClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    // Vercel menimpa header ini (satu IP). Di balik proxy lain, entri kiri bisa dipalsukan klien.
+    const last = forwarded.split(",").at(-1)?.trim();
+    if (last) return last;
   }
   const realIp = request.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp;
@@ -254,6 +253,25 @@ export async function setStringNx(
   return true;
 }
 
+/** `SET NX` lalu `GET` dalam satu perjalanan: mengembalikan nilai pemenang. */
+export async function setStringNxThenGet(
+  key: string,
+  value: string
+): Promise<string | null> {
+  const config = getUpstashConfig();
+
+  if (config) {
+    const [, stored] = await upstashPipeline(config, [
+      ["SET", key, value, "NX"],
+      ["GET", key],
+    ]);
+    return stored === null || stored === undefined ? null : String(stored);
+  }
+
+  await setStringNx(key, value);
+  return getString(key);
+}
+
 export async function incrCounter(
   key: string,
   ttlSeconds?: number
@@ -334,36 +352,6 @@ export async function getCounterInfo(
       ? Math.max(1, Math.ceil((existing.expiresAt - Date.now()) / 1000))
       : 0;
   return { count: Number(existing.value) || 0, resetInSeconds };
-}
-
-const LUA_DECR_FLOOR_ZERO = `
-local v = tonumber(redis.call("GET", KEYS[1]) or "0")
-if v > 0 then
-  return redis.call("DECR", KEYS[1])
-end
-return 0
-`.trim();
-
-export async function decrCounter(key: string): Promise<number> {
-  const config = getUpstashConfig();
-
-  if (config) {
-    const result = await upstashCommand(config, [
-      "EVAL",
-      LUA_DECR_FLOOR_ZERO,
-      1,
-      key,
-    ]);
-    return Math.max(0, Number(result) || 0);
-  }
-
-  const store = getMemoryStore();
-  const existing = getFreshMemoryEntry(key);
-  if (!existing) return 0;
-  const current = Number(existing.value) || 0;
-  const next = Math.max(0, current - 1);
-  store.set(key, { value: String(next), expiresAt: existing.expiresAt });
-  return next;
 }
 
 const LUA_ATOMIC_QUOTA_RESERVE = `
@@ -474,10 +462,6 @@ export async function getCodeUsage(code: string): Promise<number> {
   return Number(raw) || 0;
 }
 
-export async function incrementCodeUsage(code: string): Promise<number> {
-  const { count } = await incrCounter(legacyCodeUsageKey(code));
-  return count;
-}
 
 // ---------------------------------------------------------------------------
 // Helper Counter Metrik Anonim (INCR)

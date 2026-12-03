@@ -296,7 +296,7 @@ export function Select({
       </div>
 
       {open && (
-        <div className="absolute top-full right-0 left-0 z-40 mt-1.5 max-w-full overflow-hidden rounded-control border-2 border-line bg-surface shadow-popover">
+        <div data-lenis-prevent className="absolute top-full right-0 left-0 z-40 mt-1.5 max-w-full overflow-hidden rounded-control border-2 border-line bg-surface shadow-popover">
           <div className="border-b-2 border-line bg-surface-warm p-2">
             <input
               ref={searchRef}
@@ -356,9 +356,9 @@ export function Select({
                       "flex min-h-11 w-full cursor-pointer flex-col items-start justify-center rounded-lg px-3 py-2 text-left text-sm",
                       "transition-colors motion-reduce:transition-none",
                       isSelected && isActive
-                        ? "bg-brand font-bold text-brand-fg ring-2 ring-line"
+                        ? "bg-fg font-bold text-brand-fg ring-2 ring-line"
                         : isSelected
-                          ? "bg-brand font-bold text-brand-fg"
+                          ? "bg-fg font-bold text-brand-fg"
                           : isActive
                             ? "bg-surface-muted font-medium text-fg"
                             : "font-medium text-fg hover:bg-surface-muted"

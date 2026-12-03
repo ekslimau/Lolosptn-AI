@@ -47,7 +47,7 @@ export function Card({
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             {title && (
-              <TitleTag className="font-display text-lg font-bold tracking-tight text-fg">
+              <TitleTag className="font-display text-lg font-bold text-fg">
                 {title}
               </TitleTag>
             )}

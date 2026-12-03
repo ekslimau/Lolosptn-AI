@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { animate, motion } from "framer-motion";
+import { animate, motion } from "motion/react";
 import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { APP_CONFIG, type Jalur, type StatusKategori } from "@/config/app.config";
 import { copy } from "@/config/copy";
@@ -11,6 +11,7 @@ import {
   type PredictionResult,
 } from "@/lib/prediction";
 import { Badge, Card, Skeleton, cn } from "@/components/ui";
+import { formatPercent, formatRoundedPercent, formatScore } from "@/lib/format";
 
 const EASE_SNAPPY = [0.22, 1, 0.36, 1] as const;
 
@@ -30,28 +31,10 @@ export interface HasilKartuProps {
 }
 
 const BAR_FILL: Record<StatusKategori, string> = {
-  safe: "bg-status-safe-soft",
-  target: "bg-status-target-soft",
-  reach: "bg-status-reach-soft",
+  safe: "bg-status-safe",
+  target: "bg-status-target",
+  reach: "bg-status-reach",
 };
-
-function formatPercent(value: number): string {
-  return value.toLocaleString("id-ID", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-}
-
-function formatScore(value: number, fractionDigits?: number): string {
-  return value.toLocaleString("id-ID", {
-    minimumFractionDigits: fractionDigits ?? 0,
-    maximumFractionDigits: fractionDigits ?? 2,
-  });
-}
-
-function formatRoundedPercent(value: number): string {
-  return String(Math.round(value));
-}
 
 function formatSignedDelta(value: number): string {
   const prefix = value > 0 ? "+" : "";
@@ -125,14 +108,9 @@ export function HasilKartu({
         aria-label={copy.hasil.title}
         titleAs="h2"
         title={
-          <span className="text-base tabular-nums sm:text-lg">
+          <span className="text-2xl tabular-nums">
             {copy.hasil.title} • {jalurUpper}
             {headerScore !== undefined ? ` (${formatScore(headerScore)})` : ""}
-          </span>
-        }
-        actions={
-          <span className="inline-block rounded-lg border-2 border-line bg-accent-yellow px-2.5 py-1 font-display text-[11px] font-bold text-accent-yellow-fg shadow-pill">
-            {copy.hasil.shareableTag}
           </span>
         }
       >
@@ -174,7 +152,7 @@ export function HasilKartu({
                 return (
                   <article
                     key={`${slot}-${prodi.kode_prodi}`}
-                    className="flex min-w-0 flex-col justify-between gap-3.5 rounded-control border-2 border-line bg-surface-warm p-4"
+                    className="flex min-w-0 flex-col justify-between gap-3.5 border-2 border-line p-4"
                   >
                     <div className="space-y-2.5">
                       {/* Top Bar: Slot & Status Badge */}
@@ -197,7 +175,7 @@ export function HasilKartu({
 
                       {/* Angka Probabilitas Besar (count-up) + Progress Bar 2px */}
                       <div className="space-y-2 pt-1">
-                        <p className="font-display text-4xl leading-none font-bold tracking-tight text-fg tabular-nums">
+                        <p className="font-display text-7xl leading-none font-extrabold text-fg tabular-nums">
                           <AnimatedPercent
                             value={prediction.probability}
                             animationKey={animationKey}
@@ -213,8 +191,16 @@ export function HasilKartu({
                           )}
                           aria-valuemin={0}
                           aria-valuemax={100}
-                          className="h-3.5 w-full overflow-hidden rounded-full border-2 border-line bg-surface"
+                          className="relative h-4 w-full overflow-hidden border-2 border-line bg-surface"
                         >
+                          {[APP_CONFIG.statusThresholds.target, APP_CONFIG.statusThresholds.safe].map((t) => (
+                            <span
+                              key={t}
+                              aria-hidden="true"
+                              style={{ left: `${t}%` }}
+                              className="absolute inset-y-0 z-10 w-0.5 bg-fg"
+                            />
+                          ))}
                           <motion.div
                             key={`bar-${animationKey}-${slot}-${prodi.kode_prodi}-${prediction.probability}`}
                             initial={prefersReduced ? false : { width: "0%" }}
@@ -226,7 +212,6 @@ export function HasilKartu({
                             }}
                             className={cn(
                               "h-full",
-                              fillPct < 99 && "border-r-2 border-line",
                               BAR_FILL[prediction.status]
                             )}
                           />

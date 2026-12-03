@@ -1,74 +1,67 @@
 /*
- * Design tokens LolosPTN.AI — Soft Neo-Brutalism + Bento Grid.
+ * Design tokens LolosPTN.AI: "Lembar Jawaban".
+ * Kertas putih, tinta cetak magenta (drop-out), pensil 2B grafit.
  * Satu-satunya tempat nilai warna (hex), shadow, radius, dan font ditulis.
- * Seluruh komponen hanya memakai kelas Tailwind semantik yang dipetakan di
+ * Komponen hanya memakai kelas Tailwind semantik yang dipetakan di
  * `src/app/globals.css` (@theme inline).
  */
 
 :root {
-  /* Brand & Aksen */
-  --color-brand: #4f46e5;
-  --color-brand-hover: #4338ca;
+  /* Tinta cetak (garis, judul, tautan). Aksi utama memakai grafit (--color-fg). */
+  --color-brand: #c81e66;
+  --color-brand-hover: #000000;
   --color-brand-fg: #ffffff;
-  --color-accent-yellow: #fde047;
-  --color-accent-yellow-hover: #facc15;
-  --color-accent-yellow-fg: #18181b;
+  --color-accent-soft: #fbe6ef;
+  --color-accent-soft-hover: #f7d3e2;
+  --color-accent-soft-fg: #1d2025;
 
-  /* Permukaan, Kanvas & Teks */
-  --color-canvas: #fffdf7;
-  --color-dot: #cfc8b4;
+  /* Meja kertas (canvas) di bawah lembar jawaban putih (surface), lalu pensil */
+  --color-canvas: #f6f2ea;
+  /* Bintik kertas sangat tipis, hanya untuk canvas */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f4f5;
-  --color-surface-warm: #fffdf7;
-  --color-fg: #18181b;
-  --color-fg-muted: #45454e;
-  --color-fg-subtle: #575761;
-  --color-line: #18181b;
-  --color-line-soft: #c4c4cc;
-  --color-line-strong: #18181b;
-  --color-focus: #4f46e5;
-  --color-overlay: rgb(24 24 27 / 0.58);
+  --color-surface-muted: #f4f4f6;
+  --color-surface-warm: #ffffff;
+  --color-fg: #1d2025;
+  --color-fg-muted: #464b54;
+  --color-fg-subtle: #5c616b;
+  --color-line: #c81e66;
+  --color-line-soft: #f0c2d5;
+  --color-line-strong: #c81e66;
+  --color-focus: #1d2025;
+  --color-overlay: rgb(29 32 37 / 0.62);
 
-  /* Bento & AI Section Soft Accents */
-  --color-bento-blue: #eff6ff;
-  --color-bento-blue-icon: #bfdbfe;
-  --color-bento-blue-fg: #1e3a8a;
-  --color-bento-yellow: #fefce8;
-  --color-bento-green: #f0fdf4;
-  --color-ai-header: #eef2ff;
+  /* Status. Merah "spekulatif" sengaja ke arah bata agar tidak mirip magenta. */
+  --color-status-safe: #11663a;
+  --color-status-safe-soft: #d3efdd;
+  --color-status-safe-fg: #0c4a2a;
 
-  /* Status (kontras WCAG AA >= 4.5:1 di seluruh permukaan, selaras Soft Neo-Brutalism) */
-  --color-status-safe: #147a3a;
-  --color-status-safe-soft: #86efac;
-  --color-status-safe-fg: #14532d;
+  --color-status-target: #7a5200;
+  --color-status-target-soft: #fbe8ae;
+  --color-status-target-fg: #5c3d00;
 
-  --color-status-target: #9a5b06;
-  --color-status-target-soft: #fde047;
-  --color-status-target-fg: #713f12;
+  --color-status-reach: #9c3208;
+  --color-status-reach-soft: #f8d5c2;
+  --color-status-reach-fg: #7a2604;
 
-  --color-status-reach: #c51f1f;
-  --color-status-reach-soft: #fca5a5;
-  --color-status-reach-fg: #6b1111;
+  /* Catatan dan disclaimer */
+  --color-callout-bg: #fdf3f7;
+  --color-callout-fg: #1d2025;
+  --color-callout-border: #c81e66;
 
-  /* Callout Disclaimer */
-  --color-callout-bg: #fef9c3;
-  --color-callout-fg: #713f12;
-  --color-callout-border: #18181b;
+  --color-danger: #9c1c0b;
 
-  /* Galat input */
-  --color-danger: #b91c1c;
+  /* Bentuk: kertas cetak, tanpa bayangan keras */
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --shadow-card: 0 0 #0000;
+  --shadow-control: 0 0 #0000;
+  --shadow-pill: 0 0 #0000;
+  --shadow-popover: 0 10px 28px rgb(29 32 37 / 0.2);
 
-  /* Bentuk & Hard Shadow Neo-Brutalism */
-  --radius-card: 16px;
-  --radius-control: 12px;
-  --shadow-card: 4px 4px 0px #18181b;
-  --shadow-control: 3px 3px 0px #18181b;
-  --shadow-pill: 2px 2px 0px #18181b;
-  --shadow-popover: 6px 6px 0px #18181b;
-
-  /* Tipografi (--font-space-grotesk & --font-plus-jakarta-sans dari next/font) */
-  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  /* Tipografi (variabel dari next/font) */
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
 
   /* Spasi */
   --space-section: 32px;
@@ -83,6 +76,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

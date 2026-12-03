@@ -114,6 +114,7 @@ export function Modal({
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 sm:items-center sm:p-4"
       onMouseDown={(e) => {
         backdropMouseDownRef.current = e.target === e.currentTarget;
@@ -139,7 +140,7 @@ export function Modal({
         <div className="flex items-center justify-between gap-3 border-b-2 border-line bg-surface-warm px-4 py-3.5 sm:px-card">
           <h2
             id={titleId}
-            className="min-w-0 font-display text-lg font-bold tracking-tight text-fg"
+            className="min-w-0 font-display text-lg font-bold text-fg"
           >
             {title}
           </h2>

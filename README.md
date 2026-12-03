@@ -1,52 +1,68 @@
+<div align="center">
+
 # LolosPTN.AI
 
-LolosPTN.AI is a decision-support tool for high school students (grade 12) and gap-year students in East Java. It estimates admission chances for SNBP and SNBT at 17 public universities (PTN) in East Java, covering 740 study programs, and suggests alternative programs.
+**Type your score. Read your chances.**
 
-**Principle:** we do not sell false hope. All numbers are statistical estimates from SNPMB historical data. They are not official SNPMB results, and there is no official passing grade.
+Admission-chance estimates for SNBP and SNBT at 17 public universities in East Java, covering 740 study programs.
 
-## Features
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Upstash](https://img.shields.io/badge/Upstash-Redis-00E9A3?logo=upstash&logoColor=black)
 
-### Free
-- **Chance calculator** for two study-program choices, based on the 3-year historical ratio of seats to applicants (weighted 50/30/20), mapped to a normal distribution and a sigmoid curve, with a sensitivity range.
-- **Score target** for a 75% chance of admission.
-- **Historical trend** of applicants per program.
-- **Automatic summary** from a deterministic template (`src/lib/fallback.ts`).
-- **Three alternative programs** within the same field.
-- **Lolo chatbox** (bottom-right on every page): answers from a FAQ template, and hands unresolved questions to the admin on WhatsApp with a pre-filled message.
+<img src="docs/beranda.jpg" alt="Home page: fill in a UTBK score on an answer-sheet grid and see sample chances" width="280">
+&nbsp;&nbsp;
+<img src="docs/kalkulator.jpg" alt="Calculator page: pick a university and a study program" width="280">
 
-### Paid (access code or promo)
-- **Ten alternatives** with 60/75/90% score targets and trends.
-- **Score simulator** to try different scores and program orders.
-- **AI strategy narrative** per access code. The current narrative comes from the deterministic template, not from an external LLM.
-- **Promo codes**: free promo codes that create a personal access code, and partner discount codes.
+</div>
 
-### Purchase
-- **Packages page** (`/paket`): Sekali Cek (Rp5.000), Paket Strategi (Rp9.900), and Barengan (Rp20.000, 3 codes), each with a WhatsApp order link.
-- **QRIS payment placeholder** on each package card and in the paywall modal. It works on mobile. Other methods go to the admin on WhatsApp. The QRIS image is not real yet.
-- **Terms page** (`/syarat`).
+> **We do not sell false hope.** Every number is a statistical estimate from SNPMB historical data. It is not an official SNPMB result, and there is no official passing grade.
 
-## Recent additions
+## What you get
 
-- Lolo chatbox, mounted in the root layout.
-- `/paket` page and "Beli Paket" link in the navbar, visible on small screens too.
-- QRIS payment placeholder with a mobile-friendly flow.
-- Separate rate-limit scope for `simulate`, so score recalculation does not use up analyze requests.
-- Redis (Upstash) is required in production. The server throws a clear error if the Upstash environment variables are missing, instead of silently using in-memory storage.
-- Atomic per-IP cooldown for promo redemption (`SET NX`), which blocks parallel claims from one IP.
-- Removed the AI result cache. Each AI request now uses an access-code credit.
-- Removed the Gemini integration. AI narrative uses the template in `src/lib/fallback.ts`.
-- Fixed a hydration mismatch on the home page by checking reduced-motion preference only after mount (`src/lib/useReducedMotionSafe.ts`).
+| Free | With an access code |
+|---|---|
+| Chances for two study-program choices, with a sensitivity range | Up to 10 alternative programs |
+| Score target for a 75% chance | Score targets for 60, 75 and 90% (SNBT) |
+| Applicant and seat trends per program | Choice simulator with ranges |
+| 3 alternatives in the same field | Strategy summary for your chosen arrangement |
+| Automatic summary | |
 
-## Tech stack
+The summaries come from a deterministic template (`src/lib/fallback.ts`). No language model writes them.
 
-- Next.js 16 (App Router), React, TypeScript
-- Tailwind CSS v4
-- Upstash Redis (REST API) for access codes, quotas, rate limits, and promo cooldowns; in-memory fallback in development only
-- Vitest for tests; ESLint
+### Packages
+
+| Package | Price | Strategy summaries |
+|---|---|---|
+| Sekali Cek | Rp5.000 | 1 arrangement |
+| Paket Strategi | Rp9.900 | 3 arrangements |
+| Barengan (3 codes) | Rp20.000 | 3 arrangements per code |
+
+Codes stay active for 7 days from first use. A credit is spent once per arrangement, so rebuilding the same one is free.
+
+## How the estimate works
+
+```mermaid
+flowchart LR
+  A[3 years of seats and applicants] --> B[Weighted ratio 50/30/20]
+  B --> C[Reference score]
+  D[Your score] --> E[Sigmoid curve]
+  C --> E
+  E --> F[Chance + sensitivity range]
+```
+
+## Privacy and safety
+
+- No name, student number, email or school is requested.
+- IP addresses are hashed with a salt and expire within one hour.
+- Access codes are stored as SHA-256 hashes.
+- Wrong-code attempts and API calls are rate limited.
 
 ## Getting started
 
-Requirements: Node.js 20+ and npm.
+Requires Node.js 20+.
 
 ```bash
 npm install
@@ -56,48 +72,43 @@ npm run dev
 
 Open http://localhost:3000.
 
-### Environment variables
-
 | Variable | Purpose |
 |---|---|
-| `ACCESS_CODES` | Legacy access codes (comma-separated). Leave empty in production. |
+| `ACCESS_CODES` | Legacy access codes, comma-separated. Leave empty in production. |
 | `ACCESS_CODE_MAX_USES` | Maximum uses per legacy code. |
-| `PROMO_CODES` | JSON array of promo definitions (`free_promo` or `partner_discount`). |
-| `IP_HASH_SALT` | Salt for hashing client IPs. Set a random string. |
-| `UPSTASH_REDIS_REST_URL` | Upstash REST URL. Required in production. |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash REST token. Required in production. |
+| `IP_HASH_SALT` | Random string used to hash client IPs. |
+| `UPSTASH_REDIS_REST_URL` | Required in production. `KV_REST_API_URL` also works. |
+| `UPSTASH_REDIS_REST_TOKEN` | Required in production. `KV_REST_API_TOKEN` also works. |
 
-Do not use test codes such as `COBALOLOS` in production.
+Without Upstash, local development uses in-memory storage. Never reuse test codes in production.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Start the development server |
+| `npm run dev` | Development server |
 | `npm run build` | Production build |
-| `npm start` | Run the production build |
-| `npm test` | Run the Vitest suite |
-| `npm run lint` | Run ESLint |
-| `npm run generate-codes` | Generate access codes (`scripts/generate_codes.mjs`) |
+| `npm test` | Vitest suite |
+| `npm run lint` | ESLint |
+| `npm run generate-codes` | Create access codes |
+| `python scripts/sync_snpmb.py` | Sync SNPMB data |
 
-Data pipeline: `scripts/sync_snpmb.py` syncs SNPMB data into `data/index.json` and `public/data/ptn/*.json`. Its tests are in `scripts/test_sync_snpmb.py`.
+## Project layout
 
-## Project structure
-
-- `src/app/` pages and API routes (`/api/analyze`, `/api/recommend`, `/api/redeem`, `/api/metric`)
-- `src/components/` UI and feature components (`LoloChatbox`, `PaymentPlaceholder`, `PaywallModal`, ...)
-- `src/lib/` prediction logic (`prediction.ts`), access codes (`access.ts`), Redis client (`redis.ts`), template narrative (`fallback.ts`)
-- `src/config/` app constants (`app.config.ts`) and UI copy (`copy.ts`)
-- `docs/` product plan for paid features
+```text
+src/app/         pages and API routes (analyze, recommend, metric)
+src/components/  UI and feature components
+src/lib/         prediction, access codes, Redis, summary template
+src/config/      constants and UI copy
+data/, public/   program index and per-university data
+scripts/         data sync and code generator
+```
 
 ## Status
 
-This is a beta and a demo. Before taking real payments:
-- Replace the QRIS placeholder with a real QRIS image and payment flow.
-- Turn off demo settings and remove legacy access codes from production.
-- Verify SNPMB 2027 admission rules and the `terima` field in the SNPMB API.
-- Add a real calibration dataset from user reports.
+Beta demo. Before taking real payments:
 
-## Disclaimer
-
-Probabilities are statistical estimates from historical data. They are not official SNPMB information and do not guarantee admission.
+- [ ] Replace the QRIS placeholder with a real payment flow
+- [ ] Remove legacy access codes from production
+- [ ] Verify the SNPMB 2027 admission rules
+- [ ] Build a calibration dataset from user reports
