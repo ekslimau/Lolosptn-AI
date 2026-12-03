@@ -1,0 +1,5 @@
+:HL["/Lolosptn-AI/_next/static/chunks/09csg3ead6xng.css","style"]
+:HL["/Lolosptn-AI/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Lolosptn-AI/_next/static/media/fe68a48bcbeff111-s.p.1jake7ccbq8_p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"MmJkmR0Rr-DC3abyQPdxG","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
