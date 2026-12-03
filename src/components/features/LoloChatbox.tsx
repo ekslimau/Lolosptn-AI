@@ -30,13 +30,13 @@ const FAQ: Faq[] = [
     id: "privasi",
     q: "Apakah data saya disimpan?",
     keys: ["data", "privasi", "simpan", "disimpan", "nisn", "nama", "email", "pribadi", "identitas"],
-    a: "Tidak. Kami tidak meminta nama, NISN, email, maupun asal sekolah. Hanya angka skor atau nilai dan pilihan prodi yang diproses sementara untuk menampilkan hasil.",
+    a: "Tidak. Kami tidak meminta nama, NISN, email, maupun asal sekolah. Skor dan pilihan prodi diproses sementara untuk menampilkan hasil. Pertanyaan di luar FAQ diproses layanan AI Google, jadi jangan tulis data pribadi di sini.",
   },
   {
     id: "gratis",
     q: "Apa yang gratis?",
-    keys: ["gratis", "free", "premium", "beta", "strategi", "ai", "fitur"],
-    a: "Perhitungan peluang, target skor 75%, tren historis, ringkasan otomatis, dan 3 alternatif prodi gratis tanpa kode. Strategi AI tersedia di fitur premium/beta.",
+    keys: ["gratis", "free", "premium", "paket", "strategi", "ai", "fitur"],
+    a: "Perhitungan peluang, target skor 75%, tren historis, ringkasan otomatis, dan 3 alternatif prodi gratis tanpa kode. Kode akses membuka 10 alternatif, simulator, dan Ringkasan Strategi.",
   },
 ];
 
@@ -81,6 +81,7 @@ export function LoloChatbox() {
   const [chips, setChips] = useState<Chips>("faq");
   const [lastQuestion, setLastQuestion] = useState("");
   const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -133,13 +134,34 @@ export function LoloChatbox() {
       answer(best);
       return;
     }
-    escalate("Yah, maaf ya, aku belum punya jawaban untuk kamu 😔.", raw);
+    void askAi(raw);
+  }
+
+  // Pertanyaan di luar FAQ: jawab lewat /api/chat (AI hemat, cache, lalu template). Gagal = eskalasi.
+  async function askAi(question: string) {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: question }),
+      });
+      if (!res.ok) throw new Error("chat failed");
+      const data = (await res.json()) as { reply?: string };
+      if (!data.reply) throw new Error("empty reply");
+      push({ who: "bot", text: data.reply });
+      setChips("answer");
+    } catch {
+      escalate("Yah, maaf ya, aku belum punya jawaban untuk kamu 😔.", question);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     const v = value.trim();
-    if (!v) return;
+    if (!v || busy) return;
     setLastQuestion(v);
     push({ who: "me", text: v });
     setValue("");
@@ -154,9 +176,9 @@ export function LoloChatbox() {
         aria-label="Buka bantuan Lolo"
         aria-expanded={open}
         aria-controls="lolo-chat"
-        className="fixed right-5 bottom-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg hover:bg-emerald-800 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black"
+        className="fixed right-3 bottom-3 z-40 flex size-12 sm:right-5 sm:bottom-5 sm:size-14 items-center justify-center rounded-full bg-fg text-white shadow-lg hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-6 sm:size-7" aria-hidden="true">
           <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
           <path d="M21 14v3a2 2 0 0 1-2 2h-2v-6h2a2 2 0 0 1 2 1z" />
           <path d="M3 14v3a2 2 0 0 0 2 2h2v-6H5a2 2 0 0 0-2 1z" />
@@ -166,11 +188,12 @@ export function LoloChatbox() {
       {open && (
         <div
           id="lolo-chat"
+          data-lenis-prevent
           role="dialog"
           aria-label="Bantuan LolosPTN.AI"
-          className="fixed right-5 bottom-24 z-50 flex h-[520px] max-h-[calc(100vh-120px)] w-[360px] max-w-[calc(100vw-40px)] flex-col overflow-hidden rounded-xl border border-line bg-white shadow-2xl"
+          className="fixed right-5 bottom-24 z-40 flex h-[520px] max-h-[calc(100vh-120px)] w-[360px] max-w-[calc(100vw-40px)] flex-col overflow-hidden border-2 border-line bg-white shadow-2xl"
         >
-          <div className="flex items-center justify-between bg-zinc-900 px-3.5 py-3 font-semibold text-white">
+          <div className="flex items-center justify-between bg-fg px-3.5 py-3 font-semibold text-white">
             <span>Lolo 👋 Asisten LolosPTN.AI</span>
             <button type="button" onClick={() => setOpen(false)} aria-label="Tutup" className="text-lg leading-none">
               &times;
@@ -183,20 +206,20 @@ export function LoloChatbox() {
                 key={i}
                 className={
                   "max-w-[85%] whitespace-pre-line rounded-lg px-2.5 py-2 text-sm leading-relaxed " +
-                  (m.who === "bot" ? "self-start bg-indigo-50 text-zinc-900" : "self-end bg-zinc-900 text-white")
+                  (m.who === "bot" ? "self-start bg-accent-soft text-fg" : "self-end bg-fg text-white")
                 }
               >
                 {m.text}
                 {m.who === "bot" && m.faqId && PAGE_LINKS[m.faqId] && (
                   <div className="mt-2">
-                    <a href={PAGE_LINKS[m.faqId].href} className="inline-block rounded-md bg-emerald-700 px-2.5 py-1.5 text-xs text-white">
+                    <a href={PAGE_LINKS[m.faqId].href} className="inline-block rounded-md bg-fg px-2.5 py-1.5 text-xs text-white">
                       {PAGE_LINKS[m.faqId].label}
                     </a>
                   </div>
                 )}
                 {m.who === "bot" && m.escalate && (
                   <div className="mt-2">
-                    <a href={waLink(m.question ?? null)} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md bg-emerald-700 px-2.5 py-1.5 text-xs text-white">
+                    <a href={waLink(m.question ?? null)} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md bg-fg px-2.5 py-1.5 text-xs text-white">
                       Chat admin di WhatsApp
                     </a>
                   </div>
@@ -208,42 +231,43 @@ export function LoloChatbox() {
           <div className="flex flex-wrap gap-1.5 bg-white px-3 pb-2">
             {chips === "faq" &&
               FAQ.map((f) => (
-                <button key={f.id} type="button" onClick={() => pickFaq(f)} className="rounded-full border border-zinc-300 px-2.5 py-1.5 text-xs hover:border-zinc-900">
+                <button key={f.id} type="button" onClick={() => pickFaq(f)} className="rounded-full border border-line px-2.5 py-1.5 text-xs hover:border-fg">
                   {f.q}
                 </button>
               ))}
             {chips === "answer" && (
               <>
-                <button type="button" onClick={() => setChips("faq")} className="rounded-full border border-zinc-300 px-2.5 py-1.5 text-xs hover:border-zinc-900">
+                <button type="button" onClick={() => setChips("faq")} className="rounded-full border border-line px-2.5 py-1.5 text-xs hover:border-fg">
                   Tanya hal lain 🙂
                 </button>
-                <button type="button" onClick={() => escalate(null, lastQuestion)} className="rounded-full border border-zinc-300 px-2.5 py-1.5 text-xs hover:border-zinc-900">
+                <button type="button" onClick={() => escalate(null, lastQuestion)} className="rounded-full border border-line px-2.5 py-1.5 text-xs hover:border-fg">
                   Chat admin
                 </button>
               </>
             )}
             {chips === "escalate" && (
-              <button type="button" onClick={() => setChips("faq")} className="rounded-full border border-zinc-300 px-2.5 py-1.5 text-xs hover:border-zinc-900">
+              <button type="button" onClick={() => setChips("faq")} className="rounded-full border border-line px-2.5 py-1.5 text-xs hover:border-fg">
                 Pertanyaan lain
               </button>
             )}
           </div>
 
-          <form onSubmit={onSubmit} className="flex gap-1.5 border-t border-zinc-200 p-2.5">
+          <form onSubmit={onSubmit} className="flex gap-1.5 border-t border-line-soft p-2.5">
             <input
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder="Ketik pertanyaanmu di sini..."
               autoComplete="off"
               aria-label="Pertanyaan untuk Lolo"
-              className="flex-1 rounded-lg border border-zinc-300 px-2 py-2 text-sm"
+              disabled={busy}
+              className="flex-1 rounded-lg border border-line px-2 py-2 text-sm"
             />
-            <button type="submit" className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white">
-              Kirim
+            <button type="submit" disabled={busy} className="rounded-lg bg-fg px-3 py-2 text-sm text-white disabled:opacity-50">
+              {busy ? "..." : "Kirim"}
             </button>
           </form>
-          <div className="bg-white px-3 pb-2.5 text-xs text-zinc-500">
-            Lolo menjawab dari daftar FAQ. Untuk hal lain, ngobrol sama admin kami ya 😊
+          <div className="bg-white px-3 pb-2.5 text-xs text-fg-muted">
+            Lolo menjawab dari daftar FAQ. Pertanyaan lain dibantu AI Google, jadi jangan tulis data pribadi. Selebihnya, chat admin.
           </div>
         </div>
       )}

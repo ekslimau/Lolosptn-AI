@@ -6,11 +6,11 @@ import {
   generateAccessCode,
   hashAccessCode,
   recordFailedCodeAttempt,
-  refundAiCredit,
   reserveAiCredit,
   verifyAndActivateAccessCode,
 } from "@/lib/access";
 import { resetInMemoryStore } from "@/lib/redis";
+import { APP_CONFIG } from "@/config/app.config";
 
 describe("Access Code System (Redis Atomik & Keamanan)", () => {
   const originalEnv = { ...process.env };
@@ -143,18 +143,22 @@ describe("Access Code System (Redis Atomik & Keamanan)", () => {
     if (!verified.ok) return;
 
     const results = await Promise.all([
-      reserveAiCredit(verified),
-      reserveAiCredit(verified),
-      reserveAiCredit(verified),
+      reserveAiCredit(verified, "a" + Math.random()),
+      reserveAiCredit(verified, "a" + Math.random()),
+      reserveAiCredit(verified, "a" + Math.random()),
     ]);
 
     expect(results.filter((r) => r.allowed)).toHaveLength(2);
     expect(results.filter((r) => !r.allowed)).toHaveLength(1);
+  });
 
-    await refundAiCredit(verified);
-    const afterRefund = await reserveAiCredit(verified);
-    expect(afterRefund.allowed).toBe(true);
-    expect(afterRefund.aiRemaining).toBe(0);
+  it("jatah dipotong sekali per susunan; kode lama tidak peka huruf besar-kecil", async () => {
+    const verified = await verifyAndActivateAccessCode({ rawCode: "cobalolos", arrangementKey: "x" });
+    expect(verified.ok).toBe(true);
+    if (!verified.ok) return;
+    expect((await reserveAiCredit(verified, "A")).aiUsed).toBe(1);
+    expect((await reserveAiCredit(verified, "A")).aiUsed).toBe(1);
+    expect((await reserveAiCredit(verified, "B")).aiUsed).toBe(2);
   });
 
   it("memblokir IP yang terlalu sering salah memasukkan kode akses", async () => {
@@ -168,5 +172,15 @@ describe("Access Code System (Redis Atomik & Keamanan)", () => {
     const blocked = await checkFailedCodeRateLimit(ipHash);
     expect(blocked.allowed).toBe(false);
     expect(blocked.resetInSeconds).toBeGreaterThan(0);
+  });
+
+  it("limit global penuh hanya menahan IP yang pernah salah, bukan pengguna bersih", async () => {
+    for (let i = 0; i < APP_CONFIG.rateLimit.codeFailGlobalMax; i++) {
+      await recordFailedCodeAttempt(`ip-${i}`);
+    }
+    expect((await checkFailedCodeRateLimit("clean")).allowed).toBe(true);
+    const dirty = await checkFailedCodeRateLimit("ip-0");
+    expect(dirty.allowed).toBe(false);
+    expect(dirty.resetInSeconds).toBeLessThanOrEqual(APP_CONFIG.rateLimit.codeFailIpWindowSeconds);
   });
 });

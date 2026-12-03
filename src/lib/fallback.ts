@@ -82,7 +82,7 @@ export function generateFallbackAnalysis(input: FallbackAnalysisInput): string {
       );
     } else if (pilihan2.prediction.probability < p1.probability) {
       strategyTips.push(
-        `Pilihan 2 saat ini lebih kompetitif dibanding Pilihan 1. Urutan pilihan tidak mengubah peluang total, tetapi menentukan prodi yang kamu peroleh jika memenuhi keduanya — tempatkan prodi yang paling kamu inginkan di Pilihan 1.`
+        `Pilihan 2 saat ini punya peluang lebih kecil dibanding Pilihan 1. Urutan pilihan tidak mengubah peluang total, tetapi menentukan prodi yang kamu peroleh jika memenuhi keduanya — tempatkan prodi yang paling kamu inginkan di Pilihan 1.`
       );
     } else {
       strategyTips.push(

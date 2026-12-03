@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 @import "../styles/tokens.css";
 
 /*
@@ -8,9 +9,9 @@
   --color-brand: var(--color-brand);
   --color-brand-hover: var(--color-brand-hover);
   --color-brand-fg: var(--color-brand-fg);
-  --color-accent-yellow: var(--color-accent-yellow);
-  --color-accent-yellow-hover: var(--color-accent-yellow-hover);
-  --color-accent-yellow-fg: var(--color-accent-yellow-fg);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-soft-hover: var(--color-accent-soft-hover);
+  --color-accent-soft-fg: var(--color-accent-soft-fg);
 
   --color-canvas: var(--color-canvas);
   --color-surface: var(--color-surface);
@@ -23,14 +24,9 @@
   --color-line-soft: var(--color-line-soft);
   --color-line-strong: var(--color-line-strong);
   --color-focus: var(--color-focus);
+  --color-device: var(--color-device);
+  --color-device-fn: var(--color-device-fn);
   --color-overlay: var(--color-overlay);
-
-  --color-bento-blue: var(--color-bento-blue);
-  --color-bento-blue-icon: var(--color-bento-blue-icon);
-  --color-bento-blue-fg: var(--color-bento-blue-fg);
-  --color-bento-yellow: var(--color-bento-yellow);
-  --color-bento-green: var(--color-bento-green);
-  --color-ai-header: var(--color-ai-header);
 
   --color-status-safe: var(--color-status-safe);
   --color-status-target: var(--color-status-target);
@@ -48,6 +44,8 @@
 
   --color-danger: var(--color-danger);
 
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
   --shadow-card: var(--shadow-card);
@@ -55,6 +53,9 @@
   --shadow-pill: var(--shadow-pill);
   --shadow-popover: var(--shadow-popover);
 
+  --shadow-cta: var(--shadow-cta);
+
+  --font-led: var(--font-led);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
 
@@ -67,10 +68,52 @@ html {
   scroll-padding-top: 5.5rem;
 }
 
+/* Lenis menggulir sendiri; smooth bawaan CSS akan bertabrakan */
+html.lenis {
+  scroll-behavior: auto;
+}
+
 body {
   background-color: var(--color-canvas);
-  background-image: radial-gradient(var(--color-dot) 1.25px, transparent 1.25px);
-  background-size: 28px 28px;
+  background-image: radial-gradient(circle, var(--color-dot) 1.4px, transparent 1.8px);
+  background-size: 14px 14px;
   color: var(--color-fg);
   font-family: var(--font-sans);
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-family: var(--font-led);
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  ::selection {
+    background: var(--color-fg);
+    color: var(--color-surface);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-brand);
+    accent-color: var(--color-brand);
+  }
+}
+
+/* Kubus hiasan di beranda: naik turun beberapa kali lalu diam */
+@keyframes bob {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.bob {
+  animation: bob 1.2s ease-in-out 4;
 }

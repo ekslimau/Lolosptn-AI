@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { copy } from "@/config/copy";
 import { cn, focusRing, tactileControlButton } from "@/components/ui";
 import { buildWhatsAppOrderUrl } from "@/lib/unlockClient";
 import { QrisPlaceholder } from "./PaywallModal";
 
-// Placeholder pembayaran QRIS untuk layar kecil. Metode lain diarahkan ke admin WhatsApp.
+// Cara bayar di /paket. QRIS belum dipasang, jadi pembayaran diarahkan ke admin WhatsApp.
 export function PaymentPlaceholder({
   packageName,
   priceLabel,
@@ -14,7 +15,6 @@ export function PaymentPlaceholder({
   priceLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const waUrl = buildWhatsAppOrderUrl({ packageName, priceLabel });
 
   return (
     <div className="flex flex-col gap-3">
@@ -23,39 +23,29 @@ export function PaymentPlaceholder({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center rounded-control border-2 border-line bg-brand px-5 text-sm font-bold text-brand-fg hover:bg-brand-hover",
+          "inline-flex min-h-11 cursor-pointer items-center justify-center bg-fg px-5 text-sm font-bold text-brand-fg hover:bg-brand-hover",
           tactileControlButton,
           focusRing
         )}
       >
-        {open ? "Tutup QRIS" : "Bayar dengan QRIS"}
+        {open ? copy.packages.payClose : copy.packages.payButton}
       </button>
 
       {open && (
         <div className="flex flex-col gap-3">
           <QrisPlaceholder />
-          <p className="text-xs text-fg-muted">
-            Setelah bayar, kirim bukti ke admin lewat WhatsApp untuk dapat kode akses.
-          </p>
+          <p className="text-sm text-fg-muted">{copy.packages.afterPay}</p>
           <a
-            href={waUrl}
+            href={buildWhatsAppOrderUrl({ packageName, priceLabel })}
             target="_blank"
             rel="noopener noreferrer"
             className={cn(
-              "inline-flex min-h-11 items-center justify-center rounded-control border-2 border-line bg-surface px-5 text-sm font-bold text-fg hover:bg-surface-muted",
+              "inline-flex min-h-11 items-center justify-center border-2 border-line px-5 text-sm font-bold text-fg hover:bg-accent-soft",
               tactileControlButton,
               focusRing
             )}
           >
-            Kirim bukti via WhatsApp
-          </a>
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-center text-sm font-semibold text-brand underline underline-offset-4"
-          >
-            Mau metode lain? Chat admin
+            {copy.paywall.whatsappButton}
           </a>
         </div>
       )}

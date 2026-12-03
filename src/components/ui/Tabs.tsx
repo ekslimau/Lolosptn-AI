@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type KeyboardEvent } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { cn, focusRing } from "./cn";
 
@@ -101,7 +101,7 @@ export function Tabs<T extends string = string>({
               "disabled:cursor-not-allowed disabled:opacity-50",
               focusRing,
               isSelected
-                ? "text-accent-yellow-fg"
+                ? "text-brand-fg"
                 : "text-fg-muted hover:text-fg"
             )}
           >
@@ -119,7 +119,7 @@ export function Tabs<T extends string = string>({
                         mass: 0.7,
                       }
                 }
-                className="absolute inset-0 rounded-lg border-2 border-line bg-accent-yellow shadow-pill"
+                className="absolute inset-0 rounded-lg bg-brand"
               />
             )}
             <span className="relative z-10 min-w-0 break-words">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { HomeCalculator } from "@/components/features";
+import { Suspense } from "react";
+import { CalculatorFallback, HomeCalculator } from "@/components/features/HomeCalculator";
 import { copy } from "@/config/copy";
 
 export const metadata: Metadata = {
@@ -7,6 +8,11 @@ export const metadata: Metadata = {
   description: copy.meta.kalkulatorDescription,
 };
 
+// useSearchParams harus di dalam Suspense agar halaman tetap bisa diprerender
 export default function KalkulatorPage() {
-  return <HomeCalculator />;
+  return (
+    <Suspense fallback={<CalculatorFallback />}>
+      <HomeCalculator />
+    </Suspense>
+  );
 }

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { animate, motion } from "framer-motion";
-import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
-import { APP_CONFIG, type Jalur, type StatusKategori } from "@/config/app.config";
+import { motion } from "motion/react";
+import { useTween } from "@/lib/useTween";
+import { APP_CONFIG, type Jalur } from "@/config/app.config";
 import { copy } from "@/config/copy";
 import type { ProdiDetail, ProdiIndexItem } from "@/lib/dataset";
 import {
@@ -11,6 +10,8 @@ import {
   type PredictionResult,
 } from "@/lib/prediction";
 import { Badge, Card, Skeleton, cn } from "@/components/ui";
+import { Tower } from "./Tower";
+import { formatPercent, formatRoundedPercent, formatScore } from "@/lib/format";
 
 const EASE_SNAPPY = [0.22, 1, 0.36, 1] as const;
 
@@ -29,68 +30,15 @@ export interface HasilKartuProps {
   animationKey?: number;
 }
 
-const BAR_FILL: Record<StatusKategori, string> = {
-  safe: "bg-status-safe-soft",
-  target: "bg-status-target-soft",
-  reach: "bg-status-reach-soft",
-};
-
-function formatPercent(value: number): string {
-  return value.toLocaleString("id-ID", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-}
-
-function formatScore(value: number, fractionDigits?: number): string {
-  return value.toLocaleString("id-ID", {
-    minimumFractionDigits: fractionDigits ?? 0,
-    maximumFractionDigits: fractionDigits ?? 2,
-  });
-}
-
-function formatRoundedPercent(value: number): string {
-  return String(Math.round(value));
-}
-
 function formatSignedDelta(value: number): string {
   const prefix = value > 0 ? "+" : "";
   return `${prefix}${formatScore(value)}`;
 }
 
-function AnimatedPercent({
-  value,
-  animationKey,
-}: {
-  value: number;
-  animationKey: number;
-}) {
-  const prefersReduced = useReducedMotionSafe();
-  const [displayValue, setDisplayValue] = useState<number>(
-    prefersReduced ? value : 0
-  );
-
-  useEffect(() => {
-    if (prefersReduced) {
-      return;
-    }
-
-    const controls = animate(0, value, {
-      duration: 0.7,
-      ease: EASE_SNAPPY,
-      onUpdate: (latest) => {
-        setDisplayValue(Math.round(latest * 100) / 100);
-      },
-      onComplete: () => {
-        setDisplayValue(value);
-      },
-    });
-
-    return () => controls.stop();
-  }, [value, animationKey, prefersReduced]);
-
-  const shown = prefersReduced ? value : displayValue;
-  return <>{copy.hasil.peluang(formatPercent(shown))}</>;
+/** Angka naik dari 0 saat pertama tampil. */
+function AnimatedPercent({ value }: { value: number }) {
+  const shown = useTween(value, 0);
+  return <>{copy.hasil.peluang(formatPercent(Math.round(shown * 100) / 100))}</>;
 }
 
 export function HasilKartu({
@@ -98,20 +46,10 @@ export function HasilKartu({
   items,
   animationKey = 0,
 }: HasilKartuProps) {
-  const prefersReduced = useReducedMotionSafe();
   const userScoreLabel =
     jalur === "snbt" ? copy.hasil.skorKamu : copy.hasil.raporKamu;
   const refScoreLabel =
     jalur === "snbt" ? copy.hasil.skorAcuan : copy.hasil.raporAcuan;
-  const jalurUpper = jalur.toUpperCase();
-  const allSameUserScore =
-    items.length > 0 &&
-    items.every(
-      (item) => item.prediction.userScore === items[0].prediction.userScore
-    );
-  const headerScore = allSameUserScore
-    ? items[0]?.prediction.userScore
-    : undefined;
 
   return (
     <motion.div
@@ -123,18 +61,6 @@ export function HasilKartu({
       <Card
         as="section"
         aria-label={copy.hasil.title}
-        titleAs="h2"
-        title={
-          <span className="text-base tabular-nums sm:text-lg">
-            {copy.hasil.title} • {jalurUpper}
-            {headerScore !== undefined ? ` (${formatScore(headerScore)})` : ""}
-          </span>
-        }
-        actions={
-          <span className="inline-block rounded-lg border-2 border-line bg-accent-yellow px-2.5 py-1 font-display text-[11px] font-bold text-accent-yellow-fg shadow-pill">
-            {copy.hasil.shareableTag}
-          </span>
-        }
       >
         <div className="space-y-4">
           <div
@@ -144,16 +70,12 @@ export function HasilKartu({
             )}
           >
             {items.map(
-              ({ slot, prodi, detail, detailLoading, prediction }, idx) => {
+              ({ slot, prodi, detail, detailLoading, prediction }) => {
                 const jalurDetail = detail ? detail[jalur] : null;
                 const kuotaTerbaru =
                   jalurDetail && jalurDetail.tersedia
                     ? jalurDetail.kuota_terbaru
                     : null;
-                const fillPct = Math.max(
-                  4,
-                  Math.min(100, prediction.probability)
-                );
                 const acuanDibatasi =
                   jalur === "snbt" && prodi.snbt.tersedia
                     ? prodi.snbt.acuan_dibatasi ?? null
@@ -173,8 +95,8 @@ export function HasilKartu({
 
                 return (
                   <article
-                    key={`${slot}-${prodi.kode_prodi}`}
-                    className="flex min-w-0 flex-col justify-between gap-3.5 rounded-control border-2 border-line bg-surface-warm p-4"
+                    key={`${animationKey}-${slot}-${prodi.kode_prodi}`}
+                    className="flex min-w-0 flex-col justify-between gap-3.5 rounded-card border-2 border-line p-4"
                   >
                     <div className="space-y-2.5">
                       {/* Top Bar: Slot & Status Badge */}
@@ -195,54 +117,32 @@ export function HasilKartu({
                         </p>
                       </div>
 
-                      {/* Angka Probabilitas Besar (count-up) + Progress Bar 2px */}
+                      {/* Menara dan angka peluang. Rentang digambar sebagai kurung di menara */}
                       <div className="space-y-2 pt-1">
-                        <p className="font-display text-4xl leading-none font-bold tracking-tight text-fg tabular-nums">
-                          <AnimatedPercent
+                        <div className="flex items-end gap-3">
+                          <Tower
                             value={prediction.probability}
-                            animationKey={animationKey}
+                            low={prediction.pLow}
+                            high={prediction.pHigh}
+                            status={prediction.status}
+                            from={0}
+                            className="w-20 shrink-0 sm:w-24"
                           />
-                        </p>
-
-                        <div
-                          role="progressbar"
-                          aria-label={`${copy.hasil.peluangLabel} — ${prodi.nama}`}
-                          aria-valuenow={Math.round(prediction.probability)}
-                          aria-valuetext={copy.hasil.peluang(
-                            formatPercent(prediction.probability)
-                          )}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          className="h-3.5 w-full overflow-hidden rounded-full border-2 border-line bg-surface"
-                        >
-                          <motion.div
-                            key={`bar-${animationKey}-${slot}-${prodi.kode_prodi}-${prediction.probability}`}
-                            initial={prefersReduced ? false : { width: "0%" }}
-                            animate={{ width: `${fillPct}%` }}
-                            transition={{
-                              duration: 0.72,
-                              delay: idx * 0.08,
-                              ease: EASE_SNAPPY,
-                            }}
-                            className={cn(
-                              "h-full",
-                              fillPct < 99 && "border-r-2 border-line",
-                              BAR_FILL[prediction.status]
-                            )}
-                          />
+                          <div className="min-w-0 space-y-1">
+                            <p className="font-led text-4xl leading-none sm:text-5xl font-black text-fg tabular-nums">
+                              <span className="sr-only">{copy.hasil.peluangLabel}: </span>
+                              <AnimatedPercent value={prediction.probability} />
+                            </p>
+                            <p className="text-sm font-bold text-fg tabular-nums">
+                              {copy.hasil.rentangSensitivitas(
+                                formatRoundedPercent(prediction.pLow),
+                                formatRoundedPercent(prediction.pHigh)
+                              )}
+                            </p>
+                          </div>
                         </div>
-
-                        <p className="text-xs font-semibold text-fg tabular-nums">
-                          {copy.hasil.rentangSensitivitas(
-                            formatRoundedPercent(prediction.pLow),
-                            formatRoundedPercent(prediction.pHigh)
-                          )}
-                        </p>
-                        <p className="text-xs leading-relaxed text-fg-muted">
-                          {copy.hasil.rentangSensitivitasNote}
-                        </p>
                         {prediction.isUncertain && (
-                          <p className="rounded-lg border-2 border-line bg-callout-bg px-2.5 py-1.5 text-xs leading-relaxed font-semibold text-callout-fg">
+                          <p className="rounded-lg bg-callout-bg px-2.5 py-1.5 text-xs leading-relaxed font-semibold text-callout-fg">
                             {copy.hasil.uncertainNote}
                           </p>
                         )}

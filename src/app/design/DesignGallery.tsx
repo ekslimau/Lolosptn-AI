@@ -118,12 +118,12 @@ export function DesignGallery() {
       <Card title={copy.design.sections.select}>
         <div className="space-y-2">
           <Select
-            label={copy.form.ptnLabel}
+            label={copy.form.pilihan1}
             options={SAMPLE_SELECT_OPTIONS}
             value={selectedValue}
             onChange={setSelectedValue}
-            placeholder={copy.form.ptnPlaceholder}
-            searchPlaceholder={copy.form.ptnSearch}
+            placeholder={copy.common.selectPlaceholder}
+            searchPlaceholder={copy.common.searchPlaceholder}
             clearable
           />
           <p className="text-xs text-fg-muted">
@@ -142,7 +142,7 @@ export function DesignGallery() {
             inputMode="decimal"
             value={sampleInput}
             onChange={(e) => setSampleInput(e.target.value)}
-            helperText={copy.form.snbt.averageHelper}
+            helperText={copy.form.validation.range(200, 1000)}
             required
           />
           <Input

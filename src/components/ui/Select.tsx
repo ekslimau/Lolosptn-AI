@@ -32,6 +32,8 @@ export interface SelectProps {
   required?: boolean;
   clearable?: boolean;
   className?: string;
+  /** Pencocok sendiri; bawaan: potongan teks pada label atau deskripsi. */
+  matches?: (option: SelectOption, query: string) => boolean;
 }
 
 export function Select({
@@ -49,6 +51,7 @@ export function Select({
   required = false,
   clearable = false,
   className,
+  matches,
 }: SelectProps) {
   const generatedId = useId();
   const triggerId = id ?? generatedId;
@@ -72,12 +75,13 @@ export function Select({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
+    if (matches) return options.filter((o) => matches(o, q));
     return options.filter(
       (o) =>
         o.label.toLowerCase().includes(q) ||
         (o.description?.toLowerCase().includes(q) ?? false)
     );
-  }, [options, query]);
+  }, [options, query, matches]);
 
   const safeActiveIndex =
     filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : -1;
@@ -234,19 +238,24 @@ export function Select({
             "flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-control border-2 bg-surface px-3.5 text-left text-sm font-semibold",
             "transition-colors motion-reduce:transition-none",
             "disabled:cursor-not-allowed disabled:border-fg-subtle disabled:bg-surface-muted disabled:text-fg-subtle",
-            error ? "border-danger" : "border-line",
+            error ? "border-danger" : "border-line-strong",
             focusRing
           )}
         >
           <span
             className={cn(
-              "min-w-0 truncate",
+              "min-w-0 py-1.5 leading-snug break-words",
               selectedOption && !disabled
                 ? "text-fg"
                 : "font-normal text-fg-subtle"
             )}
           >
             {selectedOption ? selectedOption.label : placeholder}
+            {selectedOption?.description && (
+              <span className="block text-xs font-normal text-fg-muted">
+                {selectedOption.description}
+              </span>
+            )}
           </span>
           <svg
             aria-hidden="true"
@@ -296,7 +305,7 @@ export function Select({
       </div>
 
       {open && (
-        <div className="absolute top-full right-0 left-0 z-40 mt-1.5 max-w-full overflow-hidden rounded-control border-2 border-line bg-surface shadow-popover">
+        <div data-lenis-prevent className="absolute top-full right-0 left-0 z-40 mt-1.5 max-w-full overflow-hidden rounded-control border-2 border-line bg-surface shadow-popover">
           <div className="border-b-2 border-line bg-surface-warm p-2">
             <input
               ref={searchRef}
@@ -353,12 +362,12 @@ export function Select({
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => selectValue(opt.value)}
                     className={cn(
-                      "flex min-h-11 w-full cursor-pointer flex-col items-start justify-center rounded-lg px-3 py-2 text-left text-sm",
+                      "flex min-h-11 w-full cursor-pointer flex-col items-start justify-center rounded-lg px-3 py-2 text-left text-sm [contain-intrinsic-size:auto_3.25rem] [content-visibility:auto]",
                       "transition-colors motion-reduce:transition-none",
                       isSelected && isActive
-                        ? "bg-brand font-bold text-brand-fg ring-2 ring-line"
+                        ? "bg-fg font-bold text-brand-fg ring-2 ring-line"
                         : isSelected
-                          ? "bg-brand font-bold text-brand-fg"
+                          ? "bg-fg font-bold text-brand-fg"
                           : isActive
                             ? "bg-surface-muted font-medium text-fg"
                             : "font-medium text-fg hover:bg-surface-muted"

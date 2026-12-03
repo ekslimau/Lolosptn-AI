@@ -235,7 +235,7 @@ export function PremiumTable({ jalur, items }: PremiumTableProps) {
                   <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-line-soft pt-2 text-xs">
                     <p className="font-bold text-fg tabular-nums">
                       {copy.hasil.peluangLabel}:{" "}
-                      <span className="font-display text-sm">
+                      <span className="font-display text-2xl font-extrabold">
                         {copy.hasil.peluang(
                           formatPercent(prediction.probability)
                         )}
@@ -279,7 +279,7 @@ export function PremiumTable({ jalur, items }: PremiumTableProps) {
           <div className="hidden overflow-x-auto rounded-control border-2 border-line md:block">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b-2 border-line bg-surface-muted text-fg">
+                <tr className="bg-brand text-brand-fg">
                   <th scope="col" className="px-3.5 py-2.5 font-display font-bold">
                     {copy.premium.table.colProdi}
                   </th>
@@ -325,7 +325,7 @@ export function PremiumTable({ jalur, items }: PremiumTableProps) {
                         </p>
                       </td>
                       <td className="px-3.5 py-3 whitespace-nowrap tabular-nums">
-                        <p className="font-display text-sm font-bold text-fg">
+                        <p className="font-display text-2xl leading-none font-extrabold text-fg">
                           {copy.hasil.peluang(
                             formatPercent(prediction.probability)
                           )}

@@ -1,32 +1,13 @@
 import type { AnalyzeMode, AnalyzeResponseBody } from "@/app/api/analyze/route";
-import type { RedeemResponseBody } from "@/app/api/redeem/route";
 import type { PredictionFormPayload } from "@/components/features/PredictionForm";
 import { APP_CONFIG } from "@/config/app.config";
 import { copy } from "@/config/copy";
-
-export interface PromoRedeemedInfo {
-  code: string;
-  durationDays: number;
-  aiQuota: number;
-  partnerLabel: string | null;
-}
-
-export interface PartnerDiscountInfo {
-  promoCode: string;
-  partnerName: string;
-  discountPriceIdr: number;
-}
 
 export type SubmitCodeOutcome =
   | {
       kind: "unlocked";
       activeCode: string;
       result: AnalyzeResponseBody;
-      promoBanner?: PromoRedeemedInfo;
-    }
-  | {
-      kind: "partner_discount";
-      discount: PartnerDiscountInfo;
     }
   | {
       kind: "error";
@@ -65,15 +46,11 @@ export function buildAnalyzeRequestBody(
 export function buildWhatsAppOrderUrl(params: {
   packageName?: string;
   priceLabel?: string;
-  partnerPromoCode?: string;
 }): string {
   const baseNumber = APP_CONFIG.seller.whatsappNumber;
   const parts = ["Halo Admin LolosPTN.AI, saya ingin konfirmasi kode akses"];
   if (params.packageName && params.priceLabel) {
     parts.push(`untuk ${params.packageName} (${params.priceLabel})`);
-  }
-  if (params.partnerPromoCode) {
-    parts.push(`dengan kode mitra ${params.partnerPromoCode}`);
   }
   const message = `${parts.join(" ")}.`;
   return `https://wa.me/${baseNumber}?text=${encodeURIComponent(message)}`;
@@ -150,16 +127,11 @@ async function callAnalyzeEndpoint(
   return { ok: true, data };
 }
 
-/**
- * Mengirim kode akses atau kode promo ke server.
- * - Jika `tryRedeemFirst` aktif dan input belum memiliki awalan paket (`-`),
- *   coba `/api/redeem` terlebih dahulu; jika 404 lanjutkan ke `/api/analyze`.
- */
-export async function submitAccessOrPromoCode(params: {
+/** Mengirim kode akses ke server. */
+export async function submitAccessCode(params: {
   payload: PredictionFormPayload;
   rawCode: string;
   mode: AnalyzeMode;
-  tryRedeemFirst?: boolean;
 }): Promise<SubmitCodeOutcome> {
   const trimmed = params.rawCode.trim();
   if (!trimmed) {
@@ -167,63 +139,11 @@ export async function submitAccessOrPromoCode(params: {
   }
 
   try {
-    let codeForAnalyze = trimmed;
-    let promoBanner: PromoRedeemedInfo | undefined;
-
-    if (params.tryRedeemFirst && !trimmed.includes("-")) {
-      const redeemRes = await fetch("/api/redeem", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ promoCode: trimmed }),
-      });
-
-      if (redeemRes.status === 200) {
-        const redeemData = (await redeemRes.json()) as RedeemResponseBody;
-        if (redeemData.type === "partner_discount") {
-          return {
-            kind: "partner_discount",
-            discount: {
-              promoCode: redeemData.promoCode,
-              partnerName: redeemData.partnerName,
-              discountPriceIdr: redeemData.discountPriceIdr,
-            },
-          };
-        }
-        codeForAnalyze = redeemData.accessCode;
-        promoBanner = {
-          code: redeemData.accessCode,
-          durationDays: redeemData.durationDays,
-          aiQuota: redeemData.aiQuota,
-          partnerLabel: redeemData.partnerLabel,
-        };
-      } else if (redeemRes.status === 410) {
-        return { kind: "error", message: copy.error.promoEnded };
-      } else if (redeemRes.status === 429) {
-        return { kind: "error", message: copy.error.promoRateLimited };
-      } else if (redeemRes.status !== 404) {
-        return { kind: "error", message: copy.error.generic };
-      }
-    }
-
-    const analyze = await callAnalyzeEndpoint(
-      params.payload,
-      codeForAnalyze,
-      params.mode
-    );
+    const analyze = await callAnalyzeEndpoint(params.payload, trimmed, params.mode);
     if (!analyze.ok) {
-      return {
-        kind: "error",
-        errorCode: analyze.errorCode,
-        message: analyze.message,
-      };
+      return { kind: "error", errorCode: analyze.errorCode, message: analyze.message };
     }
-
-    return {
-      kind: "unlocked",
-      activeCode: codeForAnalyze,
-      result: analyze.data,
-      promoBanner,
-    };
+    return { kind: "unlocked", activeCode: trimmed, result: analyze.data };
   } catch {
     return { kind: "error", message: copy.error.network };
   }

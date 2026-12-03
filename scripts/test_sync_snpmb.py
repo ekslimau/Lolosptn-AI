@@ -250,5 +250,17 @@ class TestTrenDanIndex(unittest.TestCase):
         self.assertEqual(item["snbp"], {"tersedia": False})
 
 
+class TestPtnHilang(unittest.TestCase):
+    def test_ptn_lama_yang_tidak_ditarik_terdeteksi(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "index.json"
+            p.write_text(json.dumps({"items": [{"id_ptn": 1}, {"id_ptn": 2}]}), encoding="utf-8")
+            self.assertEqual(s.ptn_hilang(p, [{"id_ptn": 1}]), [2])
+
+
 if __name__ == "__main__":
     unittest.main()

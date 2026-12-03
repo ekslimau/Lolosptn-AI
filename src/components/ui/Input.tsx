@@ -53,7 +53,7 @@ export function Input({
           "min-h-12 min-w-0 w-full rounded-control border-2 bg-surface px-3.5 text-base font-semibold text-fg placeholder:font-normal placeholder:text-fg-subtle",
           "transition-colors motion-reduce:transition-none",
           "disabled:cursor-not-allowed disabled:border-fg-subtle disabled:bg-surface-muted disabled:text-fg-subtle",
-          error ? "border-danger" : "border-line",
+          error ? "border-danger" : "border-line-strong",
           focusRing,
           className
         )}

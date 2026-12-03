@@ -389,6 +389,15 @@ def write_json(path: Path, obj: Any) -> None:
     tmp.replace(path)
 
 
+def ptn_hilang(index_path: Path, ptn_objs: list[dict]) -> list[int]:
+    """PTN yang ada di index lama tetapi tidak ada di hasil tarikan baru."""
+    if not index_path.exists():
+        return []
+    with index_path.open(encoding="utf-8") as f:
+        lama = {int(i["id_ptn"]) for i in json.load(f).get("items", [])}
+    return sorted(lama - {int(o["id_ptn"]) for o in ptn_objs})
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -419,6 +428,11 @@ def main() -> int:
     ptn_objs = [o for o in ptn_objs if o["prodi_list"]]
     if not ptn_objs:
         print("[!] Tidak ada data prodi. Output tidak ditulis.")
+        return 1
+
+    hilang = ptn_hilang(INDEX_PATH, ptn_objs)
+    if hilang and "--force" not in sys.argv:
+        print(f"[!] PTN hilang dibanding data lama: {hilang}. Output tidak ditulis (pakai --force bila disengaja).")
         return 1
 
     # Tulis per-PTN (hapus file lama hasil generate agar tidak ada sisa)

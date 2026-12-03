@@ -1,74 +1,89 @@
 /*
- * Design tokens LolosPTN.AI — Soft Neo-Brutalism + Bento Grid.
+ * Design tokens LolosPTN.AI: "Kertas Biru".
+ * Kertas kebiruan berbintik, tinta navy, biru kobalt, angka dot-matrix.
  * Satu-satunya tempat nilai warna (hex), shadow, radius, dan font ditulis.
- * Seluruh komponen hanya memakai kelas Tailwind semantik yang dipetakan di
- * `src/app/globals.css` (@theme inline).
+ * Komponen hanya memakai kelas Tailwind semantik yang dipetakan di
+ * `src/app/globals.css` (@theme inline), atau var() dari file ini di SVG.
  */
 
 :root {
-  /* Brand & Aksen */
-  --color-brand: #4f46e5;
-  --color-brand-hover: #4338ca;
+  /* Aksi utama dan tautan */
+  --color-brand: #1f45d6;
+  --color-brand-hover: #14289a;
   --color-brand-fg: #ffffff;
-  --color-accent-yellow: #fde047;
-  --color-accent-yellow-hover: #facc15;
-  --color-accent-yellow-fg: #18181b;
+  --color-accent-soft: #e4eafc;
+  --color-accent-soft-hover: #d3ddf9;
+  --color-accent-soft-fg: #101a3d;
 
-  /* Permukaan, Kanvas & Teks */
-  --color-canvas: #fffdf7;
-  --color-dot: #cfc8b4;
+  /* Kertas */
+  --color-canvas: #f4f6fb;
+  --color-dot: #d9dfee;
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f4f5;
-  --color-surface-warm: #fffdf7;
-  --color-fg: #18181b;
-  --color-fg-muted: #45454e;
-  --color-fg-subtle: #575761;
-  --color-line: #18181b;
-  --color-line-soft: #c4c4cc;
-  --color-line-strong: #18181b;
-  --color-focus: #4f46e5;
-  --color-overlay: rgb(24 24 27 / 0.58);
+  --color-surface-muted: #eef1f9;
+  --color-surface-warm: #ffffff;
 
-  /* Bento & AI Section Soft Accents */
-  --color-bento-blue: #eff6ff;
-  --color-bento-blue-icon: #bfdbfe;
-  --color-bento-blue-fg: #1e3a8a;
-  --color-bento-yellow: #fefce8;
-  --color-bento-green: #f0fdf4;
-  --color-ai-header: #eef2ff;
+  /* Tinta */
+  --color-fg: #101a3d;
+  --color-fg-muted: #4a5272;
+  --color-fg-subtle: #565e7e;
 
-  /* Status (kontras WCAG AA >= 4.5:1 di seluruh permukaan, selaras Soft Neo-Brutalism) */
-  --color-status-safe: #147a3a;
-  --color-status-safe-soft: #86efac;
-  --color-status-safe-fg: #14532d;
+  /* line: tepi kartu. line-strong: tepi kontrol isian (kontras 3:1) */
+  --color-line: #c9d1e6;
+  --color-line-soft: #dfe4f2;
+  --color-line-strong: #6b77a6;
+  --color-focus: #101a3d;
+  --color-overlay: rgb(16 26 61 / 0.62);
 
-  --color-status-target: #9a5b06;
-  --color-status-target-soft: #fde047;
-  --color-status-target-fg: #713f12;
+  /* Status */
+  --color-status-safe: #12925a;
+  --color-status-safe-soft: #d3f5e2;
+  --color-status-safe-fg: #0b4a2b;
 
-  --color-status-reach: #c51f1f;
-  --color-status-reach-soft: #fca5a5;
-  --color-status-reach-fg: #6b1111;
+  --color-status-target: #c77700;
+  --color-status-target-soft: #ffeeb0;
+  --color-status-target-fg: #573a00;
 
-  /* Callout Disclaimer */
-  --color-callout-bg: #fef9c3;
-  --color-callout-fg: #713f12;
-  --color-callout-border: #18181b;
+  --color-status-reach: #c23a22;
+  --color-status-reach-soft: #ffdcd8;
+  --color-status-reach-fg: #7a1414;
 
-  /* Galat input */
-  --color-danger: #b91c1c;
+  /* Catatan dan disclaimer */
+  --color-callout-bg: #e4eafc;
+  --color-callout-fg: #101a3d;
+  --color-callout-border: #6b77a6;
 
-  /* Bentuk & Hard Shadow Neo-Brutalism */
-  --radius-card: 16px;
-  --radius-control: 12px;
-  --shadow-card: 4px 4px 0px #18181b;
-  --shadow-control: 3px 3px 0px #18181b;
-  --shadow-pill: 2px 2px 0px #18181b;
-  --shadow-popover: 6px 6px 0px #18181b;
+  --color-danger: #a8261a;
 
-  /* Tipografi (--font-space-grotesk & --font-plus-jakarta-sans dari next/font) */
-  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  /* Mesin hitung */
+  --color-device: #1f45d6;
+  --color-device-fn: #14289a;
+  --color-cube-coral: #d9482f;
+
+  /* Menara peluang: atas, kiri, kanan */
+  --color-tower-safe-top: #4fd08f;
+  --color-tower-safe-left: #12925a;
+  --color-tower-safe-right: #0c6f43;
+  --color-tower-target-top: #ffc54d;
+  --color-tower-target-left: #c77700;
+  --color-tower-target-right: #995a00;
+  --color-tower-reach-top: #ff8f7a;
+  --color-tower-reach-left: #d9482f;
+  --color-tower-reach-right: #a8311d;
+  --color-tower-floor: #dfe5f4;
+
+  /* Bentuk */
+  --radius-card: 10px;
+  --radius-control: 10px;
+  --shadow-card: 0 0 #0000;
+  --shadow-control: 0 0 #0000;
+  --shadow-pill: 0 0 #0000;
+  --shadow-popover: 0 14px 32px rgb(14 36 120 / 0.22);
+  --shadow-cta: 0 5px 0 #0e2478;
+
+  /* Tipografi (variabel dari next/font). led hanya untuk h1 dan angka besar */
+  --font-led: var(--font-doto), "Doto", ui-monospace, monospace;
+  --font-display: var(--font-kanit), "Kanit", system-ui, sans-serif;
+  --font-sans: var(--font-kanit), "Kanit", system-ui, sans-serif;
 
   /* Spasi */
   --space-section: 32px;
@@ -83,6 +98,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

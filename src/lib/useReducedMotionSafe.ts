@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 
 // Preferensi gerak baru terbaca di browser. Saat hydration (dan di server) nilainya false, supaya HTML server dan render klien sama.
 const noopSubscribe = () => () => {};

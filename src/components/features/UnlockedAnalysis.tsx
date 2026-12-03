@@ -1,18 +1,16 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import type { AnalyzeResponseBody } from "@/app/api/analyze/route";
 import type { Jalur } from "@/config/app.config";
 import { copy } from "@/config/copy";
-import type { PromoRedeemedInfo } from "@/lib/unlockClient";
-import { Badge, Button, Callout, Card } from "@/components/ui";
+import { Badge, Button, Card } from "@/components/ui";
 
 const EASE_SNAPPY = [0.22, 1, 0.36, 1] as const;
 
 export interface UnlockedAnalysisProps {
   jalur: Jalur;
   data: AnalyzeResponseBody;
-  promoBanner?: PromoRedeemedInfo | null;
   aiLoading?: boolean;
   aiError?: string;
   onRequestAi?: () => void;
@@ -35,7 +33,6 @@ function formatExpiryDate(expiresAt: number): string {
 export function UnlockedAnalysis({
   jalur,
   data,
-  promoBanner,
   aiLoading = false,
   aiError,
   onRequestAi,
@@ -52,6 +49,7 @@ export function UnlockedAnalysis({
   const aiRemaining = meta?.aiRemaining ?? 0;
   const aiLimit = meta?.aiLimit ?? 0;
   const hasAiText = paragraphs.length > 0;
+  const canRequestAi = aiRemaining > 0 || Boolean(meta?.arrangementPaid);
 
   return (
     <motion.section
@@ -63,32 +61,19 @@ export function UnlockedAnalysis({
     >
       {/* F6: Kartu "Strategi dari AI" (header ungu lembut, isi putih) */}
       <Card as="article" noPadding className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-line bg-ai-header px-4 py-3.5 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-line bg-accent-soft px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border-2 border-line bg-brand text-brand-fg"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-4"
-              >
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-              </svg>
-            </span>
-            <h2 className="font-display text-base font-bold tracking-tight text-fg sm:text-lg">
-              {copy.paywall.aiTitle}
-            </h2>
+            <div>
+              <h2 className="text-2xl text-fg">
+                {copy.paywall.aiTitle}
+              </h2>
+              <p className="text-xs text-fg-muted">{copy.paywall.aiSubtitle}</p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {meta && (
-              <span className="rounded-full border-2 border-line bg-accent-yellow px-2.5 py-0.5 text-[11px] font-bold text-accent-yellow-fg">
+              <span className="rounded-full border-2 border-line bg-accent-soft px-2.5 py-0.5 text-[11px] font-bold text-accent-soft-fg">
                 {copy.premium.aiRemainingBadge(aiRemaining, aiLimit)}
               </span>
             )}
@@ -102,18 +87,6 @@ export function UnlockedAnalysis({
 
         {/* Body Putih Bersih */}
         <div className="space-y-4 bg-surface p-4 sm:p-5">
-          {promoBanner && (
-            <Callout tone="info" title={copy.premium.promoRedeemedTitle}>
-              <p>
-                {copy.premium.promoRedeemedBody(
-                  promoBanner.code,
-                  promoBanner.durationDays,
-                  promoBanner.aiQuota
-                )}
-              </p>
-            </Callout>
-          )}
-
           {/* Meta masa berlaku & lock susunan */}
           {meta && (meta.expiresAt !== null || meta.lockArrangement) && (
             <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
@@ -142,12 +115,6 @@ export function UnlockedAnalysis({
             </div>
           )}
 
-          {data.isFallback && (
-            <Callout tone="info" title={copy.fallback.aiUnavailable}>
-              <p>{copy.fallback.aiUnavailableBody}</p>
-            </Callout>
-          )}
-
           {/* Narasi AI atau tombol On-Demand "Minta Saran AI" */}
           {hasAiText ? (
             <div className="space-y-3 text-sm leading-relaxed text-fg sm:text-[15px]">
@@ -169,7 +136,7 @@ export function UnlockedAnalysis({
           ) : (
             <div className="space-y-3 rounded-control border-2 border-line bg-surface-warm p-4">
               <p className="text-sm leading-relaxed font-medium text-fg-muted">
-                {aiRemaining > 0
+                {canRequestAi
                   ? copy.premium.aiReadyIdleBody
                   : copy.premium.aiExhaustedNote}
               </p>
@@ -178,7 +145,7 @@ export function UnlockedAnalysis({
                   {aiError}
                 </p>
               )}
-              {onRequestAi && aiRemaining > 0 && (
+              {onRequestAi && canRequestAi && (
                 <Button
                   type="button"
                   variant="primary"
