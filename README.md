@@ -34,7 +34,12 @@ One step per screen. The browser back button works.
 | SNBT | Path, UTBK score, study programs, result |
 | SNBP | Path, eligibility, report grades, school record, study programs, result |
 
-One search box finds a program by name, university or abbreviation, for example `informatika its`.
+Pick the university first (name or abbreviation, for example `unair` or `unibraw`), then the program at that university.
+
+## Look and feel
+
+- Light and dark themes. The light one is dimmed, not pure white. The footer has the switch; without a choice it follows the system.
+- The home page background plays a small space shooter. It has a pause button and stays still when the system asks for reduced motion.
 
 ## Free and paid
 
@@ -58,7 +63,7 @@ Codes stay active for 7 days from first use. Rebuilding the summary for the same
 
 ## Lolo, the chat assistant
 
-Common questions are answered from a built-in FAQ. Other questions go to Gemini when the server has `GEMINI_API_KEY`. Without a key, or past the rate limit, Lolo replies with a template and points to the admin.
+Common questions are answered from a built-in FAQ. Other questions go to Gemini when the server has `GEMINI_API_KEY`. Without a key, or past the rate limit, Lolo replies with a template and points to the admin. Do not type personal data: questions outside the FAQ are sent to Google.
 
 ## About the demo
 
@@ -108,7 +113,7 @@ Open http://localhost:3000.
 ## Privacy
 
 - No name, student number, email or school name is requested.
-- IP addresses are hashed with a salt and expire within one hour.
+- IP addresses are hashed with a salt and expire within one hour. The demo's Worker keeps them in memory only, for its hourly limit, and does not log them.
 - Access codes are stored as SHA-256 hashes, and the browser does not save them.
 
 Design notes are in [DESIGN.md](DESIGN.md) and product constraints in [PRODUCT.md](PRODUCT.md).
