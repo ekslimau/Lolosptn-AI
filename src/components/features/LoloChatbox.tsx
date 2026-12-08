@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 
 // Port dari chatbox-proto/index.html. Jawaban FAQ disalin dari src/config/copy.ts (faq.items).
@@ -100,6 +101,37 @@ function waLink(question: string | null): string {
   return "https://wa.me/" + ADMIN_NUMBER + "?text=" + encodeURIComponent(msg);
 }
 
+// Maskot Lolo dot-matrix: '#' kepala, 'e' mata, 'a' lampu antena
+const MASCOT = [
+  "....a....",
+  "....#....",
+  ".#######.",
+  "#########",
+  "#ee###ee#",
+  "#ee###ee#",
+  "#########",
+  "##.....##",
+  ".#######.",
+];
+
+function Mascot({ className }: { className: string }) {
+  const dots = (kind: string, fill: string) =>
+    MASCOT.flatMap((row, y) =>
+      [...row].map((dot, x) =>
+        dot === kind ? (
+          <circle key={`${x}-${y}`} cx={x * 10 + 5} cy={y * 10 + 5} r={5.2} style={{ fill }} />
+        ) : null
+      )
+    );
+  return (
+    <svg aria-hidden="true" viewBox="0 0 90 90" className={className}>
+      {dots("#", "currentColor")}
+      {dots("a", "var(--color-alert)")}
+      <g className="lolo-eyes">{dots("e", "var(--color-ink)")}</g>
+    </svg>
+  );
+}
+
 export function LoloChatbox() {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([{ who: "bot", text: GREETING }]);
@@ -110,13 +142,19 @@ export function LoloChatbox() {
   const seen = useSyncExternalStore(noSubscribe, readSeen, () => true);
   const [opened, setOpened] = useState(false);
   const fresh = !seen && !opened;
+  // Gelembung sapaan hanya di beranda agar tidak menutupi isian kalkulator
+  const greet = usePathname() === "/" && fresh;
 
-  function toggle() {
-    setOpen((o) => !o);
+  function markSeen() {
     setOpened(true);
     try {
       localStorage.setItem(SEEN_KEY, "1");
     } catch {}
+  }
+
+  function toggle() {
+    setOpen((o) => !o);
+    markSeen();
   }
 
   useEffect(() => {
@@ -207,22 +245,39 @@ export function LoloChatbox() {
 
   return (
     <>
+      {greet && (
+        <div className="lolo-bubble fixed right-3 bottom-[4.75rem] z-40 flex max-w-60 items-start gap-1 rounded-2xl rounded-br-sm border-2 border-brand bg-surface p-1.5 font-chat shadow-popover sm:right-5 sm:bottom-24">
+          <button
+            type="button"
+            onClick={toggle}
+            className="cursor-pointer rounded-lg px-2 py-1.5 text-left text-[15px] leading-snug font-bold text-fg focus-visible:outline-3 focus-visible:outline-focus"
+          >
+            Bingung pilih jurusan? Tanya aku!
+          </button>
+          <button
+            type="button"
+            onClick={markSeen}
+            aria-label="Tutup sapaan Lolo"
+            className="size-8 shrink-0 cursor-pointer rounded-full text-lg leading-none text-fg-muted hover:bg-surface-muted focus-visible:outline-3 focus-visible:outline-focus"
+          >
+            &times;
+          </button>
+        </div>
+      )}
+
       <button
         type="button"
         onClick={toggle}
-        aria-label="Buka bantuan Lolo"
+        aria-label="Tanya Lolo! Buka bantuan"
         aria-expanded={open}
         aria-controls="lolo-chat"
         className={
-          "fixed right-3 bottom-3 z-40 flex size-12 sm:right-5 sm:bottom-5 sm:size-14 items-center justify-center rounded-full bg-ink text-ink-fg shadow-lg hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus" +
+          "fixed right-3 bottom-3 z-40 flex size-12 cursor-pointer items-center justify-center gap-2.5 rounded-full border-2 border-brand-fg bg-brand text-brand-fg shadow-popover hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus sm:right-5 sm:bottom-5 sm:h-16 sm:w-auto sm:pr-6 sm:pl-4" +
           (fresh ? " lolo-float" : "")
         }
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-6 sm:size-7" aria-hidden="true">
-          <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
-          <path d="M21 14v3a2 2 0 0 1-2 2h-2v-6h2a2 2 0 0 1 2 1z" />
-          <path d="M3 14v3a2 2 0 0 0 2 2h2v-6H5a2 2 0 0 0-2 1z" />
-        </svg>
+        <Mascot className="size-8 sm:size-10" />
+        <span className="hidden text-lg font-extrabold sm:inline">Tanya Lolo!</span>
         {fresh && (
           <span
             aria-hidden="true"
@@ -239,7 +294,7 @@ export function LoloChatbox() {
           data-lenis-prevent
           role="dialog"
           aria-label="Bantuan LolosPTN.AI"
-          className="fixed right-5 bottom-24 z-40 flex h-[520px] max-h-[calc(100vh-120px)] w-[360px] max-w-[calc(100vw-40px)] flex-col overflow-hidden rounded-2xl border-2 border-line bg-surface font-chat shadow-2xl"
+          className="fixed right-5 bottom-24 z-50 flex h-[520px] max-h-[calc(100vh-120px)] w-[360px] max-w-[calc(100vw-40px)] flex-col overflow-hidden rounded-2xl border-2 border-line bg-surface font-chat shadow-2xl"
         >
           <div className="flex items-center justify-between bg-ink px-3.5 py-3 font-semibold text-ink-fg">
             <span>{withEmoji("Lolo 👋 Asisten LolosPTN.AI")}</span>
