@@ -1,4 +1,4 @@
-:HL["/Lolosptn-AI/_next/static/chunks/1odl423wwb6dr.css","style"]
+:HL["/Lolosptn-AI/_next/static/chunks/084wnl5eofcyl.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"JPGQAcnJidAUcfuXVeBGj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"YCmOpsZHVD29AI9Jq505Y","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
