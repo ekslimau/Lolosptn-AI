@@ -1,0 +1,12 @@
+// GEMINI_API_KEY diisi sebagai secret, jangan ditulis di sini:
+//   npx wrangler@4 secret put GEMINI_API_KEY -c worker/wrangler.jsonc
+{
+  "name": "lolo-chat",
+  "main": "lolo.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "ALLOWED_ORIGIN": "https://ekslimau.github.io" },
+  "durable_objects": { "bindings": [{ "name": "KUOTA", "class_name": "Kuota" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Kuota"] }]
+}
