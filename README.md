@@ -62,7 +62,7 @@ Common questions are answered from a built-in FAQ. Other questions go to Gemini 
 
 ## About the demo
 
-GitHub Pages serves static files only. The demo has the home page, calculator, results, trends and package list. The free summary, alternative programs, access codes and AI chat answers need a server, so they are off there.
+GitHub Pages serves static files only. The demo has the home page, calculator, results, trends and package list. The free summary, alternative programs and access codes need a server, so they are off there. Lolo's AI answers go through a small Cloudflare Worker (`worker/`), limited to 5 per hour per visitor, so the Gemini key never reaches the browser.
 
 ## How the estimate works
 

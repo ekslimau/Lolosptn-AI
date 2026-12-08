@@ -49,8 +49,8 @@ export function ChoiceSimulator({
     () =>
       simulator.options.map((opt) => ({
         value: opt.prodi.kode_prodi,
-        label: `${opt.prodi.nama} (${opt.prodi.jenjang}) — ${opt.prodi.nama_ptn}`,
-        description: `${Math.round(opt.prediction.probability)}%`,
+        label: `${opt.prodi.nama} (${opt.prodi.jenjang})`,
+        description: `${opt.prodi.nama_ptn} · ${Math.round(opt.prediction.probability)}%`,
       })),
     [simulator.options]
   );
@@ -144,13 +144,13 @@ export function ChoiceSimulator({
               <p className="text-xs font-bold tracking-wide text-fg-muted uppercase">
                 {copy.premium.simulator.afterLabel}
               </p>
-              <p className="mt-1 font-display text-2xl font-bold text-brand tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-link tabular-nums">
                 {formatRangeText(nextRange)}
               </p>
               {activeOption && (
                 <p className="mt-0.5 text-xs font-medium text-fg-muted">
-                  {activeOption.prodi.nama} ({activeOption.prodi.jenjang}) —{" "}
-                  {activeOption.prodi.nama_ptn}
+                  {activeOption.prodi.nama} ({activeOption.prodi.jenjang})
+                  <span className="block">{activeOption.prodi.nama_ptn}</span>
                 </p>
               )}
             </div>

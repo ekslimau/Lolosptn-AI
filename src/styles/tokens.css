@@ -11,16 +11,20 @@
   --color-brand: #1f45d6;
   --color-brand-hover: #14289a;
   --color-brand-fg: #ffffff;
-  --color-accent-soft: #e4eafc;
-  --color-accent-soft-hover: #d3ddf9;
+  /* Biru sebagai teks; navy sebagai isian */
+  --color-link: #1f45d6;
+  --color-ink: #101a3d;
+  --color-ink-fg: #ffffff;
+  --color-accent-soft: #d8dff6;
+  --color-accent-soft-hover: #cbd4f3;
   --color-accent-soft-fg: #101a3d;
 
-  /* Kertas */
-  --color-canvas: #f4f6fb;
-  --color-dot: #d9dfee;
-  --color-surface: #ffffff;
-  --color-surface-muted: #eef1f9;
-  --color-surface-warm: #ffffff;
+  /* Kertas: sengaja diredupkan, bukan putih penuh, agar tidak menyilaukan */
+  --color-canvas: #dce1ee;
+  --color-dot: #c3cae0;
+  --color-surface: #ebeef6;
+  --color-surface-muted: #e0e4f1;
+  --color-surface-warm: #ebeef6;
 
   /* Tinta */
   --color-fg: #101a3d;
@@ -28,9 +32,9 @@
   --color-fg-subtle: #565e7e;
 
   /* line: tepi kartu. line-strong: tepi kontrol isian (kontras 3:1) */
-  --color-line: #c9d1e6;
-  --color-line-soft: #dfe4f2;
-  --color-line-strong: #6b77a6;
+  --color-line: #b9c2dc;
+  --color-line-soft: #ced5e8;
+  --color-line-strong: #5f6b9a;
   --color-focus: #101a3d;
   --color-overlay: rgb(16 26 61 / 0.62);
 
@@ -48,11 +52,13 @@
   --color-status-reach-fg: #7a1414;
 
   /* Catatan dan disclaimer */
-  --color-callout-bg: #e4eafc;
+  --color-callout-bg: #d8dff6;
   --color-callout-fg: #101a3d;
   --color-callout-border: #6b77a6;
 
   --color-danger: #a8261a;
+  /* Tanda seru tombol chat; sama di kedua tema */
+  --color-alert: #c23a22;
 
   /* Mesin hitung */
   --color-device: #1f45d6;
@@ -69,7 +75,7 @@
   --color-tower-reach-top: #ff8f7a;
   --color-tower-reach-left: #d9482f;
   --color-tower-reach-right: #a8311d;
-  --color-tower-floor: #dfe5f4;
+  --color-tower-floor: #ced5ea;
 
   /* Bentuk */
   --radius-card: 10px;
@@ -84,12 +90,62 @@
   --font-led: var(--font-doto), "Doto", ui-monospace, monospace;
   --font-display: var(--font-kanit), "Kanit", system-ui, sans-serif;
   --font-sans: var(--font-kanit), "Kanit", system-ui, sans-serif;
+  --font-chat: var(--font-nunito), "Nunito", system-ui, sans-serif;
+  --font-emoji: var(--font-noto-emoji), "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
 
   /* Spasi */
   --space-section: 32px;
   --space-card: 20px;
 
   color-scheme: light;
+}
+
+/* Mode gelap: Kertas Biru malam. Hanya warna dan bayangan yang berganti. */
+:root[data-theme="dark"] {
+  --color-brand: #2f55e6;
+  --color-brand-hover: #2442bd;
+  --color-link: #9db2ff;
+  --color-ink: #2c3874;
+  --color-accent-soft: #222c5c;
+  --color-accent-soft-hover: #2b376f;
+  --color-accent-soft-fg: #eef1fb;
+
+  --color-canvas: #0b1026;
+  --color-dot: #1c2450;
+  --color-surface: #141b3a;
+  --color-surface-muted: #1c2448;
+  --color-surface-warm: #141b3a;
+
+  --color-fg: #eef1fb;
+  --color-fg-muted: #b7bedc;
+  --color-fg-subtle: #a3abcc;
+
+  --color-line: #2f3a6b;
+  --color-line-soft: #232c55;
+  --color-line-strong: #7482c0;
+  --color-focus: #eef1fb;
+  --color-overlay: rgb(3 6 18 / 0.74);
+
+  --color-status-safe: #2fbf7f;
+  --color-status-safe-soft: #0f3a2a;
+  --color-status-safe-fg: #a8f0cc;
+  --color-status-target: #e59a22;
+  --color-status-target-soft: #433006;
+  --color-status-target-fg: #ffe08a;
+  --color-status-reach: #f0705a;
+  --color-status-reach-soft: #4a1a16;
+  --color-status-reach-fg: #ffc4bb;
+
+  --color-callout-bg: #1c2750;
+  --color-callout-fg: #eef1fb;
+  --color-callout-border: #7482c0;
+  --color-danger: #ff8f80;
+  --color-tower-floor: #232c55;
+
+  --shadow-popover: 0 14px 32px rgb(0 0 0 / 0.55);
+  --shadow-cta: 0 5px 0 #05081a;
+
+  color-scheme: dark;
 }
 
 /* Hormati preferensi pengurangan gerak */

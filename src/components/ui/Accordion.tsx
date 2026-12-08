@@ -87,7 +87,7 @@ export function Accordion({
                 onClick={() => toggleItem(item.id)}
                 onKeyDown={(e) => handleTriggerKeyDown(e, idx)}
                 className={cn(
-                  "flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 py-4 text-left font-bold text-fg hover:text-brand sm:gap-4",
+                  "flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 py-4 text-left font-bold text-fg hover:text-link sm:gap-4",
                   focusRing
                 )}
               >
@@ -102,7 +102,7 @@ export function Accordion({
                       ? { duration: 0 }
                       : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
                   }
-                  className="inline-flex size-8 shrink-0 items-center justify-center text-brand"
+                  className="inline-flex size-8 shrink-0 items-center justify-center text-link"
                 >
                   <svg
                     viewBox="0 0 20 20"

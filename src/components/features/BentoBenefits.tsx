@@ -15,7 +15,7 @@ function Mark({ on }: { on: boolean }) {
         strokeWidth={2.6}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={cn("inline-block size-5 align-middle", on ? "text-brand" : "text-fg-subtle")}
+        className={cn("inline-block size-5 align-middle", on ? "text-link" : "text-fg-subtle")}
       >
         <path d={on ? "M2.5 8.5l3.5 3.5 7.5-8" : "M4 8h8"} />
       </svg>
@@ -77,7 +77,7 @@ export function BentoBenefits() {
           <h3 className="font-display text-2xl font-extrabold">
             {copy.bento.codeTitle}
           </h3>
-          <ol className="mt-3 list-decimal space-y-3 pl-5 text-base leading-snug marker:font-bold marker:text-brand">
+          <ol className="mt-3 list-decimal space-y-3 pl-5 text-base leading-snug marker:font-bold marker:text-link">
             {copy.bento.codeSteps.map((step) => (
               <li key={step}>{step}</li>
             ))}

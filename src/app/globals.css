@@ -24,6 +24,9 @@
   --color-line-soft: var(--color-line-soft);
   --color-line-strong: var(--color-line-strong);
   --color-focus: var(--color-focus);
+  --color-link: var(--color-link);
+  --color-ink: var(--color-ink);
+  --color-ink-fg: var(--color-ink-fg);
   --color-device: var(--color-device);
   --color-device-fn: var(--color-device-fn);
   --color-overlay: var(--color-overlay);
@@ -58,6 +61,8 @@
   --font-led: var(--font-led);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
+  --font-chat: var(--font-chat);
+  --color-alert: var(--color-alert);
 
   --spacing-section: var(--space-section);
   --spacing-card: var(--space-card);
@@ -116,4 +121,41 @@ body {
 
 .bob {
   animation: bob 1.2s ease-in-out 4;
+}
+
+/* Tombol chat yang belum pernah dibuka; diam saat disorot atau difokus */
+.lolo-float {
+  animation: bob 2s ease-in-out infinite;
+}
+
+.lolo-float:hover,
+.lolo-float:focus-visible {
+  animation-play-state: paused;
+}
+
+/* Emoji chat: bergerak sebentar saat muncul, lalu diam */
+.emoji {
+  display: inline-block;
+  font-family: var(--font-emoji);
+  animation: emoji-hop 0.7s ease-in-out 3;
+}
+
+.emoji-wave {
+  transform-origin: 70% 80%;
+  animation-name: emoji-wave;
+}
+
+@keyframes emoji-hop {
+  50% {
+    transform: translateY(-3px) scale(1.15);
+  }
+}
+
+@keyframes emoji-wave {
+  25% {
+    transform: rotate(18deg);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
 }

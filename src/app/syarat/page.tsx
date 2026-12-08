@@ -65,7 +65,7 @@ export default function SyaratPage() {
           <Link
             href="/kalkulator"
             className={cn(
-              "inline-flex min-h-11 items-center justify-center rounded-control border-2 border-line bg-fg px-5 text-sm font-bold text-brand-fg hover:bg-brand-hover",
+              "inline-flex min-h-11 items-center justify-center rounded-control border-2 border-line bg-ink px-5 text-sm font-bold text-ink-fg hover:bg-brand-hover",
               tactileControlButton,
               focusRing
             )}

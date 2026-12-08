@@ -365,9 +365,9 @@ export function Select({
                       "flex min-h-11 w-full cursor-pointer flex-col items-start justify-center rounded-lg px-3 py-2 text-left text-sm [contain-intrinsic-size:auto_3.25rem] [content-visibility:auto]",
                       "transition-colors motion-reduce:transition-none",
                       isSelected && isActive
-                        ? "bg-fg font-bold text-brand-fg ring-2 ring-line"
+                        ? "bg-ink font-bold text-ink-fg ring-2 ring-line"
                         : isSelected
-                          ? "bg-fg font-bold text-brand-fg"
+                          ? "bg-ink font-bold text-ink-fg"
                           : isActive
                             ? "bg-surface-muted font-medium text-fg"
                             : "font-medium text-fg hover:bg-surface-muted"
@@ -380,7 +380,7 @@ export function Select({
                       <span
                         className={cn(
                           "w-full text-xs leading-snug break-words",
-                          isSelected ? "text-brand-fg" : "text-fg-muted"
+                          isSelected ? "text-ink-fg" : "text-fg-muted"
                         )}
                       >
                         {opt.description}

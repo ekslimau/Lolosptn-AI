@@ -1,4 +1,4 @@
-// Nama pendek 17 PTN dan pencarian prodi lintas PTN.
+// Nama pendek 17 PTN dan pencarian kampus/prodi.
 import type { ProdiIndexItem } from "@/lib/dataset";
 
 // short dipakai di layar; alias hanya untuk pencarian.
@@ -28,10 +28,10 @@ export function shortPtn(item: Pick<ProdiIndexItem, "id_ptn" | "nama_ptn">): str
 
 const words = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
-/** Teks yang dicari: nama prodi, nama PTN, nama pendek, dan alias. */
-export function prodiSearchText(item: ProdiIndexItem): string {
-  const ptn = PTN_SHORT[item.id_ptn];
-  return `${item.nama} ${item.jenjang} ${item.nama_ptn} ${ptn?.short ?? ""} ${ptn?.alias ?? ""}`;
+/** Teks kampus yang dicari: nama PTN, nama pendek, dan alias. */
+export function ptnSearchText(idPtn: number, namaPtn: string): string {
+  const ptn = PTN_SHORT[idPtn];
+  return `${namaPtn} ${ptn?.short ?? ""} ${ptn?.alias ?? ""}`;
 }
 
 /** Tiap kata yang diketik harus menjadi awalan sebuah kata di teks. */

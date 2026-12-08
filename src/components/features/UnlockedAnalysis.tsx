@@ -77,7 +77,7 @@ export function UnlockedAnalysis({
                 {copy.premium.aiRemainingBadge(aiRemaining, aiLimit)}
               </span>
             )}
-            <span className="shrink-0 rounded-full border-2 border-line bg-surface px-3 py-0.5 text-xs font-bold text-brand shadow-pill">
+            <span className="shrink-0 rounded-full border-2 border-line bg-surface px-3 py-0.5 text-xs font-bold text-link shadow-pill">
               {meta
                 ? copy.premium.packageLabels[meta.paket]
                 : copy.paywall.aiChip}

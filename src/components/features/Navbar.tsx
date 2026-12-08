@@ -7,7 +7,7 @@ export interface NavbarProps {
 }
 
 const LINK =
-  "min-h-11 items-center px-1 min-[360px]:px-2 text-sm font-semibold whitespace-nowrap hover:text-brand sm:px-3";
+  "min-h-11 items-center px-1 min-[360px]:px-2 text-sm font-semibold whitespace-nowrap hover:text-link sm:px-3";
 
 export function Navbar({ activeRoute = "home" }: NavbarProps) {
   return (
@@ -48,7 +48,7 @@ export function Navbar({ activeRoute = "home" }: NavbarProps) {
             href="/paket"
             aria-current={activeRoute === "paket" ? "page" : undefined}
             className={cn(
-              "inline-flex text-brand underline-offset-4",
+              "inline-flex text-link underline-offset-4",
               activeRoute === "paket" && "underline",
               LINK,
               focusRing

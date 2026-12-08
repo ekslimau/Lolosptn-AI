@@ -548,7 +548,7 @@ export function HomeCalculator() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className={cn("min-h-11 cursor-pointer px-2 text-sm font-bold text-brand underline underline-offset-4", focusRing)}
+                  className={cn("min-h-11 cursor-pointer px-2 text-sm font-bold text-link underline underline-offset-4", focusRing)}
                 >
                   {copy.form.reset}
                 </button>
@@ -569,8 +569,8 @@ export function HomeCalculator() {
                         onClick={() => goTo(s)}
                         className={cn(
                           "min-h-11 w-full border-t-[6px] pt-1 text-left text-xs font-bold enabled:cursor-pointer",
-                          done || s === step ? "border-brand" : "border-line",
-                          s === step ? "text-fg" : done ? "text-brand" : "text-fg-muted",
+                          done || s === step ? "border-link" : "border-line",
+                          s === step ? "text-fg" : done ? "text-link" : "text-fg-muted",
                           focusRing
                         )}
                       >

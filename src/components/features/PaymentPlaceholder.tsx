@@ -23,7 +23,7 @@ export function PaymentPlaceholder({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "inline-flex min-h-11 cursor-pointer items-center justify-center bg-fg px-5 text-sm font-bold text-brand-fg hover:bg-brand-hover",
+          "inline-flex min-h-11 cursor-pointer items-center justify-center bg-ink px-5 text-sm font-bold text-ink-fg hover:bg-brand-hover",
           tactileControlButton,
           focusRing
         )}

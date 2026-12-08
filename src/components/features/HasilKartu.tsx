@@ -128,8 +128,8 @@ export function HasilKartu({
                             from={0}
                             className="w-20 shrink-0 sm:w-24"
                           />
-                          <div className="min-w-0 space-y-1">
-                            <p className="font-led text-4xl leading-none sm:text-5xl font-black text-fg tabular-nums">
+                          <div className="@container min-w-0 flex-1 space-y-1">
+                            <p className="font-led text-[length:min(3rem,26cqi)] leading-none font-black text-fg tabular-nums">
                               <span className="sr-only">{copy.hasil.peluangLabel}: </span>
                               <AnimatedPercent value={prediction.probability} />
                             </p>

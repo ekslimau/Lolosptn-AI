@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { copy } from "@/config/copy";
 import { cn, focusRing } from "@/components/ui";
+import { ThemeToggle } from "./ThemeToggle";
 
 const LINKS = [
   { href: "/#keunggulan", label: copy.nav.links.keunggulan },
@@ -26,7 +27,7 @@ export function Footer() {
                 <Link
                   href={link.href}
                   className={cn(
-                    "inline-flex min-h-11 items-center text-sm font-semibold text-fg-muted hover:text-brand",
+                    "inline-flex min-h-11 items-center text-sm font-semibold text-fg-muted hover:text-link",
                     focusRing
                   )}
                 >
@@ -34,6 +35,9 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <ThemeToggle />
+            </li>
           </ul>
         </nav>
       </div>

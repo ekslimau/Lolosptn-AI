@@ -46,6 +46,7 @@ export const copy = {
     subtitle:
       "17 PTN Jawa Timur, 740 prodi. Dihitung dari daya tampung dan peminat SNPMB.",
     scoreLabel: "Skormu",
+    pauseBackground: "Jeda animasi latar",
     sampleScoreLabel: "Skor contoh",
     examplesTitle: "Contoh",
     snbpLink: "Pakai jalur SNBP (rapor)",
@@ -117,8 +118,13 @@ export const copy = {
     next: "Lanjut",
     seeResult: "Lihat hasil",
     averageLabel: (min: number, max: number) => `Rata-rata skor UTBK (${min}–${max})`,
-    prodiPlaceholder: "Cari prodi atau kampus",
-    prodiSearch: "Contoh: informatika its",
+    kampusLabel: (pilihan: string) => `${pilihan}: kampus`,
+    kampusPlaceholder: "Pilih kampus",
+    kampusSearch: "Contoh: unair",
+    prodiLabel: (pilihan: string) => `${pilihan}: prodi`,
+    prodiPlaceholder: "Pilih prodi",
+    prodiNeedKampus: "Pilih kampus dulu",
+    prodiSearch: "Contoh: informatika",
     scoreChip: {
       snbt: (value: string) => `Nilai ${value}`,
       snbp: (value: string) => `Komposit ${value}`,

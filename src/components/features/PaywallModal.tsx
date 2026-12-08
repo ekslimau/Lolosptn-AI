@@ -175,7 +175,7 @@ export function PaywallModal({
               <Link
                 href="/syarat"
                 onClick={() => trackMetric("klik_syarat")}
-                className={cn("inline-flex min-h-11 items-center text-sm font-bold text-brand underline underline-offset-4", focusRing)}
+                className={cn("inline-flex min-h-11 items-center text-sm font-bold text-link underline underline-offset-4", focusRing)}
               >
                 {copy.packages.syaratLinkLabel}
               </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import {
   APP_CONFIG,
   type Akreditasi,
@@ -8,9 +8,9 @@ import {
   type PrestasiLevel,
 } from "@/config/app.config";
 import { copy } from "@/config/copy";
-import { DATASET_ITEMS, getProdiByJalur } from "@/lib/dataset";
+import { DATASET_ITEMS, getProdiByJalur, getPtnList } from "@/lib/dataset";
 import { calculateSnbtUserScore } from "@/lib/prediction";
-import { matchesWords, prodiSearchText, shortPtn } from "@/lib/prodiSearch";
+import { matchesWords, ptnSearchText } from "@/lib/prodiSearch";
 import { parseNumberInRange, type FormErrors, type FormState, type Step } from "@/lib/steps";
 import type { ValidatedChoicePayload } from "@/lib/validation";
 import {
@@ -63,9 +63,75 @@ const ALUMNI_OPTIONS: readonly TabOption<"ada" | "tidak">[] = [
   { value: "tidak", label: copy.form.snbp.alumni.tidakAda },
 ];
 
-const SEARCH_TEXT = new Map(DATASET_ITEMS.map((p) => [p.kode_prodi, prodiSearchText(p)]));
-const matchProdi = (option: SelectOption, query: string) =>
-  matchesWords(SEARCH_TEXT.get(option.value) ?? option.label, query);
+const PTN_OF_PRODI = new Map(DATASET_ITEMS.map((p) => [p.kode_prodi, String(p.id_ptn)]));
+const matchPtn = (option: SelectOption, query: string) =>
+  matchesWords(ptnSearchText(Number(option.value), option.label), query);
+const matchProdi = (option: SelectOption, query: string) => matchesWords(option.label, query);
+
+function ProdiPicker({
+  jalur,
+  slot,
+  value,
+  error,
+  onChange,
+}: {
+  jalur: Jalur;
+  slot: 1 | 2;
+  value: string;
+  error?: string;
+  onChange: (kodeProdi: string) => void;
+}) {
+  const [picked, setPicked] = useState("");
+  // Prodi yang sudah terisi menentukan kampusnya, jadi muat ulang langkah tetap utuh
+  const ptn = PTN_OF_PRODI.get(value) ?? picked;
+  const ptnOptions = useMemo(
+    () => getPtnList(jalur).map((p) => ({ value: String(p.id_ptn), label: p.nama_ptn })),
+    [jalur]
+  );
+  const prodiOptions = useMemo(
+    () =>
+      ptn
+        ? getProdiByJalur(jalur, Number(ptn)).map((p) => ({
+            value: p.kode_prodi,
+            label: `${p.nama} (${p.jenjang})`,
+            description: p.rumpun,
+          }))
+        : [],
+    [jalur, ptn]
+  );
+  const title = copy.form[`pilihan${slot}`];
+
+  return (
+    <>
+      <Select
+        label={`${copy.wizard.kampusLabel(title)} (${slot === 1 ? copy.common.required : copy.common.optional})`}
+        options={ptnOptions}
+        value={ptn}
+        onChange={(next) => {
+          setPicked(next);
+          if (next !== ptn) onChange("");
+        }}
+        matches={matchPtn}
+        placeholder={copy.wizard.kampusPlaceholder}
+        searchPlaceholder={copy.wizard.kampusSearch}
+        required={slot === 1}
+        clearable={slot === 2}
+      />
+      <Select
+        label={copy.wizard.prodiLabel(title)}
+        options={prodiOptions}
+        value={value}
+        onChange={onChange}
+        matches={matchProdi}
+        placeholder={ptn ? copy.wizard.prodiPlaceholder : copy.wizard.prodiNeedKampus}
+        searchPlaceholder={copy.wizard.prodiSearch}
+        error={error}
+        disabled={!ptn}
+        required={slot === 1}
+      />
+    </>
+  );
+}
 
 // Ruang di kanan agar tombol chat mengambang tidak menutupi tombol lanjut di HP
 const NEXT_WIDTH = "w-[calc(100%-3.75rem)] sm:w-full";
@@ -85,16 +151,6 @@ export function PredictionForm({
   onNext,
 }: PredictionFormProps) {
   const eligibilityId = useId();
-
-  const prodiOptions: readonly SelectOption[] = useMemo(
-    () =>
-      getProdiByJalur(form.jalur).map((p) => ({
-        value: p.kode_prodi,
-        label: `${p.nama} (${p.jenjang})`,
-        description: `${shortPtn(p)} · ${p.rumpun}`,
-      })),
-    [form.jalur]
-  );
 
   const subtestAverage = useMemo(() => {
     const { min, max } = APP_CONFIG.inputBounds.snbt;
@@ -121,7 +177,7 @@ export function PredictionForm({
               focusRing
             )}
           >
-            <span className="block font-led text-4xl font-black text-brand">
+            <span className="block font-led text-4xl font-black text-link">
               {copy.form.jalur[jalur]}
             </span>
             <span className="block font-bold">{copy.wizard.jalurDescription[jalur]}</span>
@@ -305,17 +361,13 @@ export function PredictionForm({
           const title = copy.form[`pilihan${slot}`];
           return (
             <div key={slot} className={SECTION} data-invalid={errors[prodiKey] ? "true" : undefined}>
-              <Select
-                label={`${title} (${slot === 1 ? copy.common.required : copy.common.optional})`}
-                options={prodiOptions}
+              <ProdiPicker
+                key={form.jalur}
+                jalur={form.jalur}
+                slot={slot}
                 value={form[prodiKey]}
-                onChange={(val) => onChange({ [prodiKey]: val })}
-                matches={matchProdi}
-                placeholder={copy.wizard.prodiPlaceholder}
-                searchPlaceholder={copy.wizard.prodiSearch}
                 error={errors[prodiKey]}
-                required={slot === 1}
-                clearable={slot === 2}
+                onChange={(val) => onChange({ [prodiKey]: val })}
               />
               {form.jalur === "snbp" && (slot === 1 || form.prodi2) && (
                 <div className="space-y-1.5">

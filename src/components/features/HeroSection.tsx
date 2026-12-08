@@ -11,6 +11,7 @@ import { PTN_SHORT } from "@/lib/prodiSearch";
 import { parseNumberInRange } from "@/lib/steps";
 import { Keypad } from "./Keypad";
 import { ScoreScreen } from "./ScoreScreen";
+import { SpaceField } from "./SpaceField";
 import { Tower } from "./Tower";
 
 export interface HeroSample {
@@ -141,11 +142,13 @@ export function HeroSection({ samples, sampleScore }: HeroSectionProps) {
 
   return (
     <section id="top" aria-labelledby="hero-heading">
+      <div className="relative isolate">
+      <SpaceField />
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-start gap-x-12 gap-y-8 px-4 pt-6 pb-10 sm:px-6 lg:grid-cols-[24rem_1fr] lg:px-8 lg:pt-12">
         <div className="min-w-0 space-y-4">
           <h1 id="hero-heading" className="text-6xl leading-[0.9] text-fg sm:text-8xl">
             {copy.hero.titleTop}
-            <span className="block text-brand">{copy.hero.titleBottom}</span>
+            <span className="block text-link">{copy.hero.titleBottom}</span>
           </h1>
           <p className="max-w-md text-lg leading-snug">{copy.hero.subtitle}</p>
 
@@ -160,7 +163,7 @@ export function HeroSection({ samples, sampleScore }: HeroSectionProps) {
             <Link
               href={href}
               className={cn(
-                "flex min-h-13 items-center justify-center rounded-control bg-fg px-6 text-lg font-bold text-brand-fg",
+                "flex min-h-13 items-center justify-center rounded-control bg-ink px-6 text-lg font-bold text-ink-fg",
                 tactileCardButton,
                 focusRing
               )}
@@ -173,7 +176,7 @@ export function HeroSection({ samples, sampleScore }: HeroSectionProps) {
             href="/kalkulator?jalur=snbp"
             // Lebar disisakan di HP agar tombol chat mengambang tidak menutupinya
             className={cn(
-              "inline-flex min-h-11 max-w-[calc(100%-4rem)] items-center font-bold text-brand underline underline-offset-4",
+              "inline-flex min-h-11 max-w-[calc(100%-4rem)] items-center font-bold text-link underline underline-offset-4",
               focusRing
             )}
           >
@@ -200,10 +203,10 @@ export function HeroSection({ samples, sampleScore }: HeroSectionProps) {
                     status={r.status}
                     className="mx-auto w-3/4 max-w-56 sm:w-full xl:mx-0 xl:w-32 xl:shrink-0"
                   />
-                  <div className="min-w-0 space-y-1 rounded-card border-2 border-line bg-surface p-3 xl:flex-1">
+                  <div className="@container min-w-0 space-y-1 rounded-card border-2 border-line bg-surface p-3 xl:flex-1">
                     <p className="text-sm leading-snug font-bold break-words">{sample.nama}</p>
                     <p className="text-sm text-fg-muted">{sample.ptn}</p>
-                    <p className="font-led text-4xl leading-none font-black tabular-nums sm:text-5xl">
+                    <p className="font-led text-[length:min(3rem,26cqi)] leading-none font-black tabular-nums">
                       {stale ? "–" : pending ? (
                         <span className="font-sans text-base">{copy.hero.loading}</span>
                       ) : (
@@ -229,8 +232,9 @@ export function HeroSection({ samples, sampleScore }: HeroSectionProps) {
           </ul>
         </div>
       </div>
+      </div>
 
-      <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 bg-fg px-4 py-3 text-sm font-bold text-brand-fg">
+      <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 bg-ink px-4 py-3 text-sm font-bold text-ink-fg">
         {Object.values(PTN_SHORT).map((ptn) => (
           <li key={ptn.short}>{ptn.short}</li>
         ))}

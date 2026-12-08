@@ -224,7 +224,7 @@ function BarChartSvg({
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="inline-block size-3.5 rounded-xs border-2 border-line bg-fg"
+            className="inline-block size-3.5 rounded-xs border-2 border-line bg-brand"
           />
           {copy.tren.peminat}
         </span>

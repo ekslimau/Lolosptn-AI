@@ -9,7 +9,7 @@ export interface FaqSectionProps {
 }
 
 const TEXT_LINK =
-  "inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-brand underline underline-offset-4";
+  "inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-link underline underline-offset-4";
 
 export function FaqSection({ onOpenMetodologi }: FaqSectionProps) {
   return (

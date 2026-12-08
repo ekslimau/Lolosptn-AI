@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const TEXT_LINK =
-  "inline-flex min-h-11 items-center text-sm font-bold text-brand underline underline-offset-4";
+  "inline-flex min-h-11 items-center text-sm font-bold text-link underline underline-offset-4";
 
 export default function PaketPage() {
   return (
@@ -41,7 +41,7 @@ export default function PaketPage() {
             >
               <div className="min-w-0">
                 <h2 className="text-3xl">{item.name}</h2>
-                <p className="text-sm font-bold text-brand">{item.badge}</p>
+                <p className="text-sm font-bold text-link">{item.badge}</p>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-fg-muted">
                   {item.description}
                 </p>

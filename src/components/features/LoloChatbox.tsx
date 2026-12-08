@@ -1,9 +1,20 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 
 // Port dari chatbox-proto/index.html. Jawaban FAQ disalin dari src/config/copy.ts (faq.items).
 const ADMIN_NUMBER = "6289646307518";
+
+// Tombol melayang dan bertanda seru hanya sampai chat pernah dibuka di browser ini
+const SEEN_KEY = "lolosptn:lolo-seen";
+const noSubscribe = () => () => {};
+function readSeen(): boolean {
+  try {
+    return localStorage.getItem(SEEN_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
 
 type Faq = { id: string; q: string; keys: string[]; a: string };
 
@@ -68,6 +79,20 @@ function norm(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 }
 
+// Potongan ganjil hasil split adalah emoji
+const EMOJI = /(\p{Extended_Pictographic}\uFE0F?)/u;
+function withEmoji(text: string) {
+  return text.split(EMOJI).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className={part === "👋" ? "emoji emoji-wave" : "emoji"}>
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
 function waLink(question: string | null): string {
   const msg = question
     ? "Halo Admin LolosPTN.AI, saya ingin bertanya: " + question
@@ -82,6 +107,17 @@ export function LoloChatbox() {
   const [lastQuestion, setLastQuestion] = useState("");
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
+  const seen = useSyncExternalStore(noSubscribe, readSeen, () => true);
+  const [opened, setOpened] = useState(false);
+  const fresh = !seen && !opened;
+
+  function toggle() {
+    setOpen((o) => !o);
+    setOpened(true);
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch {}
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -149,7 +185,8 @@ export function LoloChatbox() {
       if (!res.ok) throw new Error("chat failed");
       const data = (await res.json()) as { reply?: string };
       if (!data.reply) throw new Error("empty reply");
-      push({ who: "bot", text: data.reply });
+      // Chat tidak merender markdown: buang tanda bintang dari balasan AI
+      push({ who: "bot", text: data.reply.replace(/\*+([^*\n]+)\*+/g, "$1") });
       setChips("answer");
     } catch {
       escalate("Yah, maaf ya, aku belum punya jawaban untuk kamu 😔.", question);
@@ -172,17 +209,28 @@ export function LoloChatbox() {
     <>
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-label="Buka bantuan Lolo"
         aria-expanded={open}
         aria-controls="lolo-chat"
-        className="fixed right-3 bottom-3 z-40 flex size-12 sm:right-5 sm:bottom-5 sm:size-14 items-center justify-center rounded-full bg-fg text-white shadow-lg hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black"
+        className={
+          "fixed right-3 bottom-3 z-40 flex size-12 sm:right-5 sm:bottom-5 sm:size-14 items-center justify-center rounded-full bg-ink text-ink-fg shadow-lg hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus" +
+          (fresh ? " lolo-float" : "")
+        }
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-6 sm:size-7" aria-hidden="true">
           <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
           <path d="M21 14v3a2 2 0 0 1-2 2h-2v-6h2a2 2 0 0 1 2 1z" />
           <path d="M3 14v3a2 2 0 0 0 2 2h2v-6H5a2 2 0 0 0-2 1z" />
         </svg>
+        {fresh && (
+          <span
+            aria-hidden="true"
+            className="absolute -top-1.5 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-surface bg-alert text-base leading-none font-extrabold text-brand-fg"
+          >
+            !
+          </span>
+        )}
       </button>
 
       {open && (
@@ -191,10 +239,10 @@ export function LoloChatbox() {
           data-lenis-prevent
           role="dialog"
           aria-label="Bantuan LolosPTN.AI"
-          className="fixed right-5 bottom-24 z-40 flex h-[520px] max-h-[calc(100vh-120px)] w-[360px] max-w-[calc(100vw-40px)] flex-col overflow-hidden border-2 border-line bg-white shadow-2xl"
+          className="fixed right-5 bottom-24 z-40 flex h-[520px] max-h-[calc(100vh-120px)] w-[360px] max-w-[calc(100vw-40px)] flex-col overflow-hidden rounded-2xl border-2 border-line bg-surface font-chat shadow-2xl"
         >
-          <div className="flex items-center justify-between bg-fg px-3.5 py-3 font-semibold text-white">
-            <span>Lolo 👋 Asisten LolosPTN.AI</span>
+          <div className="flex items-center justify-between bg-ink px-3.5 py-3 font-semibold text-ink-fg">
+            <span>{withEmoji("Lolo 👋 Asisten LolosPTN.AI")}</span>
             <button type="button" onClick={() => setOpen(false)} aria-label="Tutup" className="text-lg leading-none">
               &times;
             </button>
@@ -205,21 +253,21 @@ export function LoloChatbox() {
               <div
                 key={i}
                 className={
-                  "max-w-[85%] whitespace-pre-line rounded-lg px-2.5 py-2 text-sm leading-relaxed " +
-                  (m.who === "bot" ? "self-start bg-accent-soft text-fg" : "self-end bg-fg text-white")
+                  "max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 text-[15px] leading-relaxed font-medium " +
+                  (m.who === "bot" ? "self-start bg-accent-soft text-fg" : "self-end bg-ink text-ink-fg")
                 }
               >
-                {m.text}
+                {withEmoji(m.text)}
                 {m.who === "bot" && m.faqId && PAGE_LINKS[m.faqId] && (
                   <div className="mt-2">
-                    <a href={PAGE_LINKS[m.faqId].href} className="inline-block rounded-md bg-fg px-2.5 py-1.5 text-xs text-white">
+                    <a href={PAGE_LINKS[m.faqId].href} className="inline-block rounded-md bg-ink px-2.5 py-1.5 text-xs text-ink-fg">
                       {PAGE_LINKS[m.faqId].label}
                     </a>
                   </div>
                 )}
                 {m.who === "bot" && m.escalate && (
                   <div className="mt-2">
-                    <a href={waLink(m.question ?? null)} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md bg-fg px-2.5 py-1.5 text-xs text-white">
+                    <a href={waLink(m.question ?? null)} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md bg-ink px-2.5 py-1.5 text-xs text-ink-fg">
                       Chat admin di WhatsApp
                     </a>
                   </div>
@@ -228,25 +276,25 @@ export function LoloChatbox() {
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-1.5 bg-white px-3 pb-2">
+          <div className="flex flex-wrap gap-1.5 bg-surface px-3 pb-2">
             {chips === "faq" &&
               FAQ.map((f) => (
-                <button key={f.id} type="button" onClick={() => pickFaq(f)} className="rounded-full border border-line px-2.5 py-1.5 text-xs hover:border-fg">
+                <button key={f.id} type="button" onClick={() => pickFaq(f)} className="rounded-full border border-line px-2.5 py-1.5 text-[13px] font-semibold hover:border-fg">
                   {f.q}
                 </button>
               ))}
             {chips === "answer" && (
               <>
-                <button type="button" onClick={() => setChips("faq")} className="rounded-full border border-line px-2.5 py-1.5 text-xs hover:border-fg">
-                  Tanya hal lain 🙂
+                <button type="button" onClick={() => setChips("faq")} className="rounded-full border border-line px-2.5 py-1.5 text-[13px] font-semibold hover:border-fg">
+                  {withEmoji("Tanya hal lain 🙂")}
                 </button>
-                <button type="button" onClick={() => escalate(null, lastQuestion)} className="rounded-full border border-line px-2.5 py-1.5 text-xs hover:border-fg">
+                <button type="button" onClick={() => escalate(null, lastQuestion)} className="rounded-full border border-line px-2.5 py-1.5 text-[13px] font-semibold hover:border-fg">
                   Chat admin
                 </button>
               </>
             )}
             {chips === "escalate" && (
-              <button type="button" onClick={() => setChips("faq")} className="rounded-full border border-line px-2.5 py-1.5 text-xs hover:border-fg">
+              <button type="button" onClick={() => setChips("faq")} className="rounded-full border border-line px-2.5 py-1.5 text-[13px] font-semibold hover:border-fg">
                 Pertanyaan lain
               </button>
             )}
@@ -260,13 +308,13 @@ export function LoloChatbox() {
               autoComplete="off"
               aria-label="Pertanyaan untuk Lolo"
               disabled={busy}
-              className="flex-1 rounded-lg border border-line px-2 py-2 text-sm"
+              className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2 text-base sm:text-sm"
             />
-            <button type="submit" disabled={busy} className="rounded-lg bg-fg px-3 py-2 text-sm text-white disabled:opacity-50">
+            <button type="submit" disabled={busy} className="rounded-lg bg-ink px-3 py-2 text-sm font-bold text-ink-fg disabled:opacity-50">
               {busy ? "..." : "Kirim"}
             </button>
           </form>
-          <div className="bg-white px-3 pb-2.5 text-xs text-fg-muted">
+          <div className="bg-surface px-3 pb-2.5 text-xs text-fg-muted">
             Lolo menjawab dari daftar FAQ. Pertanyaan lain dibantu AI Google, jadi jangan tulis data pribadi. Selebihnya, chat admin.
           </div>
         </div>
