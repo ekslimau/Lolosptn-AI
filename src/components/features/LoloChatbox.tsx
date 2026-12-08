@@ -10,6 +10,8 @@ const ADMIN_NUMBER = "6289646307518";
 const SEEN_KEY = "lolosptn:lolo-seen";
 const noSubscribe = () => () => {};
 function readSeen(): boolean {
+  // Link review: ?sapa memunculkan lagi sapaan tanpa menghapus data browser
+  if (new URLSearchParams(location.search).has("sapa")) return false;
   try {
     return localStorage.getItem(SEEN_KEY) !== null;
   } catch {
@@ -246,7 +248,7 @@ export function LoloChatbox() {
   return (
     <>
       {greet && (
-        <div className="lolo-bubble fixed right-3 bottom-[4.75rem] z-40 flex max-w-60 items-start gap-1 rounded-2xl rounded-br-sm border-2 border-brand bg-surface p-1.5 font-chat shadow-popover sm:right-5 sm:bottom-24">
+        <div className="lolo-bubble fixed right-3 bottom-[5.5rem] z-40 flex max-w-60 items-start gap-1 rounded-2xl rounded-br-sm border-2 border-brand bg-surface p-1.5 font-chat shadow-popover sm:right-5 sm:bottom-28">
           <button
             type="button"
             onClick={toggle}
@@ -269,15 +271,21 @@ export function LoloChatbox() {
         type="button"
         onClick={toggle}
         aria-label="Tanya Lolo! Buka bantuan"
+        title="Tanya Lolo!"
         aria-expanded={open}
         aria-controls="lolo-chat"
         className={
-          "fixed right-3 bottom-3 z-40 flex size-12 cursor-pointer items-center justify-center gap-2.5 rounded-full border-2 border-brand-fg bg-brand text-brand-fg shadow-popover hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus sm:right-5 sm:bottom-5 sm:h-16 sm:w-auto sm:pr-6 sm:pl-4" +
+          "fixed right-3 bottom-3 z-40 flex size-14 cursor-pointer items-center justify-center rounded-full border-2 border-brand-fg bg-brand text-brand-fg shadow-popover hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus sm:right-5 sm:bottom-5 sm:size-16" +
           (fresh ? " lolo-float" : "")
         }
       >
-        <Mascot className="size-8 sm:size-10" />
-        <span className="hidden text-lg font-extrabold sm:inline">Tanya Lolo!</span>
+        {fresh && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-brand motion-safe:animate-[ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite] motion-reduce:hidden"
+          />
+        )}
+        <Mascot className="size-9 sm:size-10" />
         {fresh && (
           <span
             aria-hidden="true"

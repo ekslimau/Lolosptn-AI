@@ -40,7 +40,7 @@ Pick the university first (name or abbreviation, for example `unair` or `unibraw
 
 - Light and dark themes. The light one is dimmed, not pure white. The footer has the switch; without a choice it follows the system.
 - The home page background plays a small space shooter. It has a pause button and stays still when the system asks for reduced motion.
-- The chat button is a small robot labelled "Tanya Lolo!" (icon only on phones). On the home page it greets new visitors until they open the chat or close the greeting.
+- The chat button is a round bubble with a small robot. For new visitors it pulses with a "!" badge, and on the home page it shows a greeting, until they open the chat or close the greeting. To see it again, open the page with `?sapa` at the end of the address.
 
 ## Free and paid
 

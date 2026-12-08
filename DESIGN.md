@@ -98,7 +98,7 @@ Radius 10px untuk kartu dan kontrol, 28px untuk badan mesin hitung, bulat penuh 
 ## Motion
 
 - Menara dan angka bergerak ke nilai baru (`lib/useTween.ts`).
-- Tombol chat: biru kobalt dengan maskot dot-matrix yang berkedip; dari `sm` lonjong bertuliskan "Tanya Lolo!", di HP bulat agar tidak menutupi tombol lanjut. Sampai chat dibuka atau sapaan ditutup (`lolosptn:lolo-seen`): melayang, bertanda seru, dan di beranda ada gelembung sapaan.
+- Tombol chat: lingkaran biru kobalt di pojok dengan maskot dot-matrix yang berkedip. Sampai chat dibuka atau sapaan ditutup (`lolosptn:lolo-seen`): melayang, memancarkan cincin (diam bila gerak dikurangi), bertanda seru, dan di beranda ada gelembung sapaan.
 - Emoji chat melompat atau melambai (👋) tiga kali saat muncul (`.emoji`), lalu diam.
 - Latar beranda ala space shooter (`SpaceField`, `lib/spaceField.ts`): kapal dot-matrix menembak kubus isometrik; gelap berlatar bintang, terang berupa tanda plus samar seperti coretan di kertas. Ada tombol jeda; diam saat reduced motion atau di luar layar.
 - Kubus hiasan `.bob` naik turun empat kali lalu diam.
